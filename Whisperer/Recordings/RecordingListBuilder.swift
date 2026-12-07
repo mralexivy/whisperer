@@ -19,6 +19,25 @@ nonisolated enum RecordingKindFilter: String, CaseIterable, Identifiable, Sendab
     case all = "All", dictation = "Dictation", meetings = "Meetings", files = "Files"
     var id: String { rawValue }
 
+    /// What the tab says. Plural throughout ("Dictations", "Meetings", "Files"); `rawValue` stays the
+    /// stable key for storage and tests.
+    var title: String {
+        switch self {
+        case .all: return "All"
+        case .dictation: return "Dictations"
+        case .meetings: return "Meetings"
+        case .files: return "Files"
+        }
+    }
+
+    /// Where the last tab the user chose is kept.
+    static let storageKey = "recordings.kindFilter"
+
+    /// The remembered tab, or `.all` for nothing stored or a value from a build that no longer has it.
+    static func remembered(in defaults: UserDefaults = .standard) -> RecordingKindFilter {
+        defaults.string(forKey: storageKey).flatMap(RecordingKindFilter.init(rawValue:)) ?? .all
+    }
+
     func includes(_ kind: RecordingKind) -> Bool {
         switch self {
         case .all: return true

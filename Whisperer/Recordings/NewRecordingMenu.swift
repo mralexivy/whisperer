@@ -2,8 +2,8 @@
 //  NewRecordingMenu.swift
 //  Whisperer
 //
-//  The "+" in the Recordings header: one place to start anything new. A meeting or call records the mic and
-//  the call audio; a dictation starts hands-free; a file opens the import flow, which returns to the new
+//  The "+" in the Recordings header: one place to start anything new, in the order of the list tabs:
+//  a dictation starts hands-free; a meeting or call records the mic and the call audio; a file opens the import flow, which returns to the new
 //  recording when it is done. Each row says what it does and, when it cannot start now, why.
 //
 
@@ -72,7 +72,7 @@ struct NewRecordingButton: View {
     }
 }
 
-/// The choices behind the "+": a meeting or call, a dictation, a file.
+/// The choices behind the "+", in the order of the list tabs: a dictation, a meeting or call, a file.
 struct NewRecordingMenu: View {
     @ObservedObject var model: RecordingsWorkspaceModel
     @ObservedObject var session: MeetingSession
@@ -83,6 +83,12 @@ struct NewRecordingMenu: View {
             Text("NEW").font(.system(size: 10, weight: .bold)).tracking(1.0)
                 .foregroundColor(Color.white.opacity(0.35)).padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 2)
             let meetingsLocked = !ProAccess.allows(.meetings)
+            row(kind: .dictation, title: "Dictation",
+                subtitle: "Speak hands-free; the text is saved here.",
+                blocker: RecordingStarter.dictationBlocker(session: session), id: "dictation") {
+                dismiss()
+                RecordingStarter.startDictation(session: session)
+            }
             row(kind: .meeting, title: "Meeting or call",
                 subtitle: meetingsLocked
                     ? "Part of Pro. Tap to unlock for \(StoreManager.shared.proPackPrice ?? "$14.99")."
@@ -94,12 +100,6 @@ struct NewRecordingMenu: View {
                 } else {
                     RecordingStarter.startMeeting(session: session)
                 }
-            }
-            row(kind: .dictation, title: "Dictation",
-                subtitle: "Speak hands-free; the text is saved here.",
-                blocker: RecordingStarter.dictationBlocker(session: session), id: "dictation") {
-                dismiss()
-                RecordingStarter.startDictation(session: session)
             }
             row(kind: .file, title: "Audio or video file",
                 subtitle: "Transcribe a recording from your Mac.",

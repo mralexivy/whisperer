@@ -28,7 +28,7 @@ nonisolated struct RecordingListItem: Identifiable, Equatable, Sendable {
 
 @MainActor
 final class RecordingsWorkspaceModel: ObservableObject {
-    static let shared = RecordingsWorkspaceModel()
+    static let shared = RecordingsWorkspaceModel(restoreKindFilter: true)
 
     typealias KindFilter = RecordingKindFilter
     typealias MarkFilter = RecordingMarkFilter
@@ -61,13 +61,26 @@ final class RecordingsWorkspaceModel: ObservableObject {
     private var toppingUp = false
     private var reapplying = false
 
-    init(history: HistoryManager = .shared, meetings: MeetingManager = .shared) {
+    private let defaults: UserDefaults
+
+    /// `restoreKindFilter` is on only for the app's own model: a model built for a test starts on All.
+    init(history: HistoryManager = .shared, meetings: MeetingManager = .shared,
+         defaults: UserDefaults = .standard, restoreKindFilter: Bool = false) {
         self.history = history
         self.meetingStore = meetings
+        self.defaults = defaults
+        if restoreKindFilter { kindFilter = RecordingKindFilter.remembered(in: defaults) }
         history.$transcriptions.sink { [weak self] _ in self?.historyChanged() }.store(in: &bag)
         history.$hasMorePages.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &bag)
         meetings.$meetings.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &bag)
         meetings.$hasMorePages.sink { [weak self] _ in self?.scheduleRebuild() }.store(in: &bag)
+    }
+
+    /// The user picked a tab: show it and remember it for next time. Only a deliberate pick is stored —
+    /// opening a recording that a filter would hide resets the tab to All without overwriting the choice.
+    func chooseKindFilter(_ filter: KindFilter) {
+        kindFilter = filter
+        defaults.set(filter.rawValue, forKey: RecordingKindFilter.storageKey)
     }
 
     // MARK: Selection

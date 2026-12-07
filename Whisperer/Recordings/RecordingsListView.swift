@@ -77,8 +77,9 @@ struct RecordingsListView: View {
     private var kindTabs: some View {
         HStack(spacing: 2) {
             ForEach(RecordingsWorkspaceModel.KindFilter.allCases) { filter in
-                Button { model.kindFilter = filter } label: {
-                    Text(filter.rawValue)
+                Button { model.chooseKindFilter(filter) } label: {
+                    Text(filter.title)
+                        .lineLimit(1).minimumScaleFactor(0.85)
                         .font(.system(size: 12, weight: model.kindFilter == filter ? .semibold : .medium))
                         .foregroundColor(model.kindFilter == filter ? .white : Color.white.opacity(0.5))
                         .frame(maxWidth: .infinity).frame(height: 28)
