@@ -272,15 +272,13 @@ struct RecordingDetailView: View {
                 }
                 .font(.system(size: 12.5, weight: .medium)).foregroundColor(Color.white.opacity(0.6))
             }.buttonStyle(.plain)
-        } else if let summary = document.summary {
-            Button { tab = .overview } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkles").font(.system(size: 11))
-                    Text(summaryChip(summary, kind: document.kind))
-                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
-                }
-                .font(.system(size: 12.5, weight: .medium)).foregroundColor(Color.white.opacity(0.6))
-            }.buttonStyle(.plain)
+        } else if let summary = document.summary, tab != .overview {
+            // A shortcut to the Overview tab. On the Overview itself it would do nothing, so it is
+            // not drawn there: a control that looks clickable and isn't is worse than none.
+            SummaryShortcut(text: summaryChip(summary, kind: document.kind)) {
+                withAnimation(.easeInOut(duration: 0.15)) { tab = .overview }
+            }
+            .uiTestFrame("recordings.summaryChip")
         }
     }
 
@@ -681,5 +679,33 @@ struct RetranscribeControl: View {
             .padding(16).frame(width: 300)
             .onAppear { language = TranscriptionLanguage(rawValue: document.language) ?? .auto }
         }
+    }
+}
+
+/// "1 decision · 2 actions ›": opens the Overview. The whole pill is the hit area, not just the glyphs.
+private struct SummaryShortcut: View {
+    let text: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles").font(.system(size: 11))
+                Text(text)
+                Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
+                    .offset(x: hovering ? 2 : 0)
+            }
+            .font(.system(size: 12.5, weight: .medium))
+            .foregroundColor(Color.white.opacity(hovering ? 0.9 : 0.6))
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Capsule().fill(Color.white.opacity(hovering ? 0.08 : 0)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
+        .help("Open the overview")
+        .accessibilityLabel("\(text). Open the overview")
     }
 }
