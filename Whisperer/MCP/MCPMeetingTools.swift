@@ -26,7 +26,7 @@ nonisolated enum MCPMeetingTools {
     // MARK: - Tool Definitions
 
     static var toolDefinitions: [Tool] {
-        var tools = [listMeetingsTool, getMeetingTool, getOverviewTool, getTranscriptTool, searchTool, listNotesTool]
+        var tools = [listMeetingsTool, getMeetingTool, getTranscriptTool, searchTool, listNotesTool]
         if MCPNoteWrites.enabled { tools += [addNoteTool, updateNoteTool, deleteNoteTool] }
         return tools
     }
@@ -57,18 +57,8 @@ nonisolated enum MCPMeetingTools {
 
     private static let getMeetingTool = Tool(
         name: "get_meeting",
-        description: "A meeting's summary, decisions, action items, open questions, notes (yours and AI-added), topic outline with timestamps, and transcript size. Does NOT include the transcript — use get_meeting_transcript or search_meetings for that. For the full AI overview with its state and edge cases, use get_meeting_overview.",
+        description: "A meeting's summary, decisions, action items, open questions, notes (yours and AI-added), topic outline with timestamps, and transcript size. Does NOT include the transcript — use get_meeting_transcript or search_meetings for that. `summary` is the AI overview: `status` (ready, partial, empty, recording, processing, failed, capture_failed, no_transcript, not_generated) with a `hint` when it isn't ready, and when it exists the overview text, topics, decisions, open questions, action items and next meeting, each with timestamps; an empty section is [].",
         inputSchema: schema(["id": prop("string", "Meeting UUID")], required: ["id"])
-    )
-
-    private static let getOverviewTool = Tool(
-        name: "get_meeting_overview",
-        description: "The AI overview Whisperer generated for a meeting, in full: overview text, topics, decisions, open questions, action items and next meeting, each with timestamps. Always says what state the overview is in (ready, partial, empty, processing, recording, failed, not_generated, no_transcript) and, when it isn't ready, why and what to do. Empty sections come back as [] so 'none were found' is distinguishable from 'not generated'. format='markdown' returns it as readable text.",
-        inputSchema: schema([
-            "id": prop("string", "Meeting UUID"),
-            "format": .object(["type": .string("string"), "enum": .array([.string("json"), .string("markdown")]),
-                               "description": .string("json (default) or markdown")]),
-        ], required: ["id"])
     )
 
     private static let getTranscriptTool = Tool(
@@ -139,7 +129,6 @@ nonisolated enum MCPMeetingTools {
         switch name {
         case "list_meetings":          return await listMeetings(arguments)
         case "get_meeting":            return await getMeeting(arguments)
-        case "get_meeting_overview":   return await getOverview(arguments)
         case "get_meeting_transcript": return await getTranscript(arguments)
         case "search_meetings":        return await search(arguments)
         case "list_meeting_notes":     return await listNotes(arguments)
@@ -244,22 +233,8 @@ nonisolated enum MCPMeetingTools {
             "transcript": transcriptInfo(m.segments),
             "notes": m.notes.map(noteJSON),
         ]
-        if let s = m.summary {
-            result["summary"] = [
-                "overview": s.overview,
-                "topics": s.keyTopics.map { ["text": $0.text, "at": clock($0.timestampSeconds), "seconds": Int($0.timestampSeconds)] },
-                "decisions": s.decisions.map { ["label": $0.label, "text": $0.text, "at": clock($0.timestampSeconds)] },
-                "openQuestions": s.openQuestions.map { $0.text },
-                "actionItems": s.actionItems.map { item -> [String: Any] in
-                    var a: [String: Any] = ["text": item.text, "owner": item.ownerName, "done": item.isDone]
-                    if let d = item.dueLabel { a["due"] = d }
-                    return a
-                },
-                "nextMeeting": s.nextMeeting ?? NSNull(),
-            ] as [String: Any]
-        }
-        else { result["summaryStatus"] = overviewStatus(m, job: MeetingJobStore.load(meetingID: m.id)).rawValue }
-        if let p = MeetingAIProvenance.lookup(m.id), !p.isLocal { result["summaryBy"] = p.displayName }
+        result["summary"] = overviewPayload(m, job: MeetingJobStore.load(meetingID: m.id),
+                                            provenance: MeetingAIProvenance.lookup(m.id))
         return ok(jsonString(result))
     }
 
@@ -276,7 +251,7 @@ nonisolated enum MCPMeetingTools {
         ]
     }
 
-    // MARK: - get_meeting_overview
+    // MARK: - AI overview (the `summary` of get_meeting)
 
     /// Where a meeting's AI overview stands. Agents branch on this instead of guessing from a
     /// missing field.
@@ -338,18 +313,12 @@ nonisolated enum MCPMeetingTools {
         }
     }
 
-    /// The full overview as JSON-ready values. Sections are always present (empty arrays, not
-    /// missing keys) when a summary exists.
+    /// The `summary` object of `get_meeting`: a status always, and when a summary exists every
+    /// section in full. Sections are arrays (empty, not missing) so "none found" differs from
+    /// "not generated".
     static func overviewPayload(_ m: Loaded, job: MeetingJob?, provenance: MeetingAIProvenance?) -> [String: Any] {
         let status = overviewStatus(m, job: job)
-        var result: [String: Any] = [
-            "id": m.id.uuidString,
-            "title": m.title,
-            "createdAt": iso8601(m.createdAt),
-            "durationSeconds": Int(m.duration),
-            "language": m.language,
-            "status": status.rawValue,
-        ]
+        var result: [String: Any] = ["status": status.rawValue]
         if let hint = overviewHint(status, job: job) { result["hint"] = hint }
         guard let s = m.summary, status == .ready || status == .partial || status == .empty else { return result }
 
@@ -377,53 +346,6 @@ nonisolated enum MCPMeetingTools {
         if next.isEmpty { empty.append("nextMeeting") }
         result["emptySections"] = empty
         return result
-    }
-
-    /// Readable text form of the overview for pasting into a reply or document.
-    static func overviewMarkdown(_ m: Loaded, job: MeetingJob?, provenance: MeetingAIProvenance?) -> String {
-        let status = overviewStatus(m, job: job)
-        var out = ["# \(m.title)", ""]
-        guard let s = m.summary, status == .ready || status == .partial || status == .empty else {
-            out.append("**Overview status: \(status.rawValue).** \(overviewHint(status, job: job) ?? "")")
-            return out.joined(separator: "\n")
-        }
-        if status != .ready { out += ["_Overview status: \(status.rawValue)._", ""] }
-        let overview = s.overview.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !overview.isEmpty { out += ["## Overview", overview, ""] }
-        if !s.keyTopics.isEmpty {
-            out += ["## Topics"] + s.keyTopics.map { "- [\(clock($0.timestampSeconds))] \($0.text)" } + [""]
-        }
-        if !s.decisions.isEmpty {
-            out += ["## Decisions"] + s.decisions.map { "- [\(clock($0.timestampSeconds))] **\($0.label)** \($0.text)" } + [""]
-        }
-        if !s.openQuestions.isEmpty {
-            out += ["## Open questions"] + s.openQuestions.map { "- \($0.text)" } + [""]
-        }
-        if !s.actionItems.isEmpty {
-            out += ["## Action items"] + s.actionItems.map { a in
-                var line = "- [\(a.isDone ? "x" : " ")] \(a.text)"
-                if !a.ownerName.isEmpty { line += " — \(a.ownerName)" }
-                if let d = a.dueLabel, !d.isEmpty { line += " (due \(d))" }
-                return line
-            } + [""]
-        }
-        if let n = s.nextMeeting?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty {
-            out += ["## Next meeting", n, ""]
-        }
-        if let p = provenance, !p.isLocal { out.append("_Written by \(p.displayName)._") }
-        while out.last == "" { out.removeLast() }
-        return out.joined(separator: "\n")
-    }
-
-    private static func getOverview(_ arguments: [String: Value]?) async -> CallTool.Result {
-        guard let id = uuidArg(arguments, "id") else { return error("Missing or invalid 'id'") }
-        guard let m = await load(id) else { return error("Meeting not found: \(id.uuidString)") }
-        let job = MeetingJobStore.load(meetingID: id)
-        let provenance = MeetingAIProvenance.lookup(id)
-        if strArg(arguments, "format")?.lowercased() == "markdown" {
-            return ok(overviewMarkdown(m, job: job, provenance: provenance))
-        }
-        return ok(jsonString(overviewPayload(m, job: job, provenance: provenance)))
     }
 
     // MARK: - get_meeting_transcript

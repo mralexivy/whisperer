@@ -169,12 +169,13 @@ final class MCPMeetingToolsTests: XCTestCase {
 
     func testToolsAndAnnotations() async throws {
         let names = await MainActor.run { MCPMeetingTools.toolDefinitions.map(\.name) }
-        for n in ["list_meetings", "get_meeting", "get_meeting_overview", "get_meeting_transcript", "search_meetings", "list_meeting_notes"] {
+        for n in ["list_meetings", "get_meeting", "get_meeting_transcript", "search_meetings", "list_meeting_notes"] {
             XCTAssertTrue(names.contains(n), n)
         }
         if MCPNoteWrites.enabled {
             XCTAssertTrue(names.contains("add_meeting_note"))
         }
+        XCTAssertFalse(names.contains("get_meeting_overview"), "the overview is part of get_meeting, not a second tool")
         XCTAssertEqual(MCPMeetingTools.writeToolNames, ["add_meeting_note", "update_meeting_note", "delete_meeting_note"])
     }
 
@@ -286,28 +287,6 @@ final class MCPMeetingToolsTests: XCTestCase {
         XCTAssertNotNil(MCPMeetingTools.overviewPayload(loaded(summary: fullSummary), job: nil, provenance: ai)["generatedBy"])
         let local = MeetingAIProvenance(source: "local", model: nil, date: Date())
         XCTAssertEqual(MCPMeetingTools.overviewPayload(loaded(summary: fullSummary), job: nil, provenance: local)["generatedBy"] as? String, "this Mac")
-    }
-
-    func testOverviewMarkdown() {
-        let md = MCPMeetingTools.overviewMarkdown(loaded(summary: fullSummary), job: nil, provenance: nil)
-        XCTAssertTrue(md.hasPrefix("# Roadmap sync"))
-        for part in ["## Overview", "We agreed the plan.", "- [1:05] Budget", "**Ship** Ship in May", "Who owns QA?",
-                     "- [ ] Draft spec — Dana (due Fri)", "- [x] Book room", "## Next meeting", "Tuesday"] {
-            XCTAssertTrue(md.contains(part), part)
-        }
-        let none = MCPMeetingTools.overviewMarkdown(loaded(), job: nil, provenance: nil)
-        XCTAssertTrue(none.contains("not_generated"))
-        XCTAssertFalse(none.contains("## Overview"))
-        var onlyText = MeetingAISummary.empty; onlyText.overview = "Just this."
-        let sparse = MCPMeetingTools.overviewMarkdown(loaded(summary: onlyText), job: nil, provenance: nil)
-        XCTAssertFalse(sparse.contains("## Topics"), "empty sections are omitted from the text form")
-    }
-
-    func testOverviewToolErrors() async throws {
-        let bad = try await MCPMeetingTools.handle(name: "get_meeting_overview", arguments: ["id": .string("nope")])
-        XCTAssertEqual(bad?.isError, true)
-        let missing = try await MCPMeetingTools.handle(name: "get_meeting_overview", arguments: ["id": .string(UUID().uuidString)])
-        XCTAssertEqual(missing?.isError, true)
     }
 
     func testToolErrorsAreClear() async throws {
