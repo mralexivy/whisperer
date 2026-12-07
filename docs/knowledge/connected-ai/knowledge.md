@@ -93,3 +93,8 @@ Facts established while building meeting notes / Ask AI on the user's own AI sub
 - Sections are `[]` when a summary exists but a section is empty, and absent when there is no
   summary, so "none found" never reads as "not generated". `emptySections` lists them.
 - `partial` = overview text missing but sections recovered (truncated model output, lenient decoder).
+- The transcript moved into `get_meeting` too (`include_transcript`, off by default, narrowing
+  arguments imply it) and `get_meeting_transcript` is no longer listed, so a client sees one tool
+  per meeting. The old name is still answered for clients holding a cached tool list. Flags:
+  `include_summary` / `include_notes` (default true), `include_transcript` (default false: a
+  two-hour meeting is tens of thousands of words).

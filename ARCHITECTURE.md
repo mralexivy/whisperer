@@ -770,8 +770,10 @@ MCP Tools (one JSON-RPC handler each):
   tools/list    → MCPMeetingTools.toolDefinitions + MCPTranscriptionTools.toolDefinitions
   tools/call    → dispatch by name:
     list_meetings         → CoreData fetch of MeetingEntity, sorted by createdAt DESC
-    get_meeting           → single MeetingEntity by UUID (notes, outline, transcript size, and `summary`: the full AI overview + explicit status
-                            ready/partial/empty/processing/recording/failed/capture_failed/no_transcript/not_generated; no transcript)
+    get_meeting           → one meeting in one call: `summary` (the full AI overview + explicit status
+                            ready/partial/empty/processing/recording/failed/capture_failed/no_transcript/not_generated),
+                            `notes`, transcript size; `include_transcript` (or cursor/from_seconds/to_seconds/speaker)
+                            adds a bounded page of `[mm:ss] Speaker: text` lines + nextCursor
     search_transcriptions → CoreData fetch of TranscriptionEntity with NSPredicate text+date filter
     get_transcription     → single TranscriptionEntity by UUID
 

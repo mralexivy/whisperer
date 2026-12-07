@@ -4,11 +4,12 @@
 //
 //  MCP tools for meetings. Built for long meetings and small context windows:
 //
-//  - `get_meeting` returns the summary, the notes and an outline — not the transcript. A
-//    two-hour meeting is ~25k words; dumping it on every call burned the client's context.
-//  - `get_meeting_transcript` pages the transcript as compact text lines
-//    ("[12:05] Dana: …"), bounded by a character budget, optionally by a time window or a
-//    speaker, with a cursor for the next page.
+//  - `get_meeting` is the one tool for one meeting: the AI overview (with an explicit status),
+//    the notes and the transcript size by default; `include_transcript` adds a page of the
+//    transcript as compact lines ("[12:05] Dana: …"), bounded by a character budget, optionally
+//    by a time window or a speaker, with a cursor for the next page. The transcript is opt-in
+//    because a two-hour meeting is ~25k words and dumping it on every call burned the
+//    client's context. (`get_meeting_transcript` is still answered, but no longer listed.)
 //  - `search_meetings` finds the moments that matter (one meeting or all) and returns short
 //    snippets with timestamps, so an agent reads only what it needs.
 //  - Note tools let an AI app add its thoughts to a meeting: they are stored in Whisperer,
@@ -26,7 +27,7 @@ nonisolated enum MCPMeetingTools {
     // MARK: - Tool Definitions
 
     static var toolDefinitions: [Tool] {
-        var tools = [listMeetingsTool, getMeetingTool, getTranscriptTool, searchTool, listNotesTool]
+        var tools = [listMeetingsTool, getMeetingTool, searchTool, listNotesTool]
         if MCPNoteWrites.enabled { tools += [addNoteTool, updateNoteTool, deleteNoteTool] }
         return tools
     }
@@ -57,26 +58,23 @@ nonisolated enum MCPMeetingTools {
 
     private static let getMeetingTool = Tool(
         name: "get_meeting",
-        description: "A meeting's summary, decisions, action items, open questions, notes (yours and AI-added), topic outline with timestamps, and transcript size. Does NOT include the transcript — use get_meeting_transcript or search_meetings for that. `summary` is the AI overview: `status` (ready, partial, empty, recording, processing, failed, capture_failed, no_transcript, not_generated) with a `hint` when it isn't ready, and when it exists the overview text, topics, decisions, open questions, action items and next meeting, each with timestamps; an empty section is [].",
-        inputSchema: schema(["id": prop("string", "Meeting UUID")], required: ["id"])
-    )
-
-    private static let getTranscriptTool = Tool(
-        name: "get_meeting_transcript",
-        description: "A page of a meeting's transcript as compact lines '[mm:ss] Speaker: text'. Bounded by max_chars; returns next_cursor when there is more. Narrow with from_seconds / to_seconds or speaker instead of reading everything.",
+        description: "Everything about one meeting in a single call. Always: title, date, duration, language, notes (yours and AI-added), a transcript summary (size, speakers) and `summary`, the AI overview: `status` (ready, partial, empty, recording, processing, failed, capture_failed, no_transcript, not_generated) with a `hint` when it isn't ready, and when it exists the overview text, topics, decisions, open questions, action items and next meeting with timestamps (an empty section is []). The transcript text is NOT included unless asked, because a long meeting is tens of thousands of words: pass include_transcript=true to get a page of lines '[mm:ss] Speaker: text' bounded by max_chars, with next_cursor for the next page. cursor, from_seconds, to_seconds or speaker narrow it (and imply include_transcript). include_summary / include_notes=false drop those parts.",
         inputSchema: schema([
             "id": prop("string", "Meeting UUID"),
-            "cursor": prop("integer", "Segment index to start from (from a previous next_cursor)"),
-            "from_seconds": prop("number", "Only lines at or after this time"),
-            "to_seconds": prop("number", "Only lines before this time"),
-            "speaker": prop("string", "Only this speaker's lines"),
-            "max_chars": prop("integer", "Character budget for this page (default 12000, max 60000)"),
+            "include_summary": prop("boolean", "Include the AI overview (default true)"),
+            "include_notes": prop("boolean", "Include the notes (default true)"),
+            "include_transcript": prop("boolean", "Include a page of the transcript (default false)"),
+            "cursor": prop("integer", "Transcript: segment index to start from (from a previous next_cursor)"),
+            "from_seconds": prop("number", "Transcript: only lines at or after this time"),
+            "to_seconds": prop("number", "Transcript: only lines before this time"),
+            "speaker": prop("string", "Transcript: only this speaker's lines"),
+            "max_chars": prop("integer", "Transcript: character budget for this page (default 12000, max 60000)"),
         ], required: ["id"])
     )
 
     private static let searchTool = Tool(
         name: "search_meetings",
-        description: "Find moments in meeting transcripts and notes that match the query. Searches one meeting (meeting_id) or recent meetings. Returns short snippets with meeting id, title and timestamp; open the surrounding context with get_meeting_transcript(from_seconds:).",
+        description: "Find moments in meeting transcripts and notes that match the query. Searches one meeting (meeting_id) or recent meetings. Returns short snippets with meeting id, title and timestamp; open the surrounding context with get_meeting(include_transcript=true, from_seconds=…).",
         inputSchema: schema([
             "query": prop("string", "Words to look for"),
             "meeting_id": prop("string", "Only search this meeting"),
@@ -129,6 +127,7 @@ nonisolated enum MCPMeetingTools {
         switch name {
         case "list_meetings":          return await listMeetings(arguments)
         case "get_meeting":            return await getMeeting(arguments)
+        // Not listed since the transcript moved into get_meeting; still answered for clients that cached the old list.
         case "get_meeting_transcript": return await getTranscript(arguments)
         case "search_meetings":        return await search(arguments)
         case "list_meeting_notes":     return await listNotes(arguments)
@@ -222,7 +221,47 @@ nonisolated enum MCPMeetingTools {
     private static func getMeeting(_ arguments: [String: Value]?) async -> CallTool.Result {
         guard let id = uuidArg(arguments, "id") else { return error("Missing or invalid 'id'") }
         guard let m = await load(id) else { return error("Meeting not found: \(id.uuidString)") }
+        return ok(jsonString(meetingPayload(m, options: MeetingOptions(arguments),
+                                            job: MeetingJobStore.load(meetingID: id),
+                                            provenance: MeetingAIProvenance.lookup(id))))
+    }
 
+    /// What `get_meeting` was asked for. The transcript is opt-in; narrowing it implies it.
+    struct MeetingOptions: Equatable {
+        var summary = true
+        var notes = true
+        var transcript = false
+        var cursor = 0
+        var from: Double?
+        var to: Double?
+        var speaker: String?
+        var maxChars = MCPMeetingTools.defaultPageChars
+
+        init() {}
+
+        init(_ args: [String: Value]?) {
+            func flag(_ key: String) -> Bool? {
+                switch args?[key] {
+                case .bool(let b)?: return b
+                case .string(let s)?: return ["true", "1", "yes"].contains(s.lowercased()) ? true : (["false", "0", "no"].contains(s.lowercased()) ? false : nil)
+                default: return nil
+                }
+            }
+            summary = flag("include_summary") ?? true
+            notes = flag("include_notes") ?? true
+            cursor = max(0, MCPMeetingTools.intArg(args, "cursor") ?? 0)
+            from = MCPMeetingTools.doubleArg(args, "from_seconds")
+            to = MCPMeetingTools.doubleArg(args, "to_seconds")
+            speaker = MCPMeetingTools.strArg(args, "speaker").flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+            maxChars = max(500, min(MCPMeetingTools.intArg(args, "max_chars") ?? MCPMeetingTools.defaultPageChars, MCPMeetingTools.maxPageChars))
+            let narrowed = args?["cursor"] != nil || from != nil || to != nil || speaker != nil
+            transcript = flag("include_transcript") ?? narrowed
+        }
+    }
+
+    /// The whole `get_meeting` result. Pure, so every flag combination can be tested.
+    static func meetingPayload(_ m: Loaded, options: MeetingOptions, job: MeetingJob?,
+                               provenance: MeetingAIProvenance?) -> [String: Any] {
         var result: [String: Any] = [
             "id": m.id.uuidString,
             "title": m.title,
@@ -230,12 +269,20 @@ nonisolated enum MCPMeetingTools {
             "durationSeconds": Int(m.duration),
             "language": m.language,
             "isInProgress": m.isInProgress,
-            "transcript": transcriptInfo(m.segments),
-            "notes": m.notes.map(noteJSON),
         ]
-        result["summary"] = overviewPayload(m, job: MeetingJobStore.load(meetingID: m.id),
-                                            provenance: MeetingAIProvenance.lookup(m.id))
-        return ok(jsonString(result))
+        var info = transcriptInfo(m.segments)
+        if options.transcript {
+            let p = page(m.segments, cursor: options.cursor, from: options.from, to: options.to,
+                         speaker: options.speaker, maxChars: options.maxChars)
+            info["lines"] = p.lines
+            info["returned"] = p.lines.count
+            info["nextCursor"] = p.nextCursor ?? NSNull()
+            info["hint"] = p.nextCursor.map { "More remain: call again with cursor=\($0) (same filters)." } ?? "End of the transcript range."
+        }
+        result["transcript"] = info
+        if options.notes { result["notes"] = m.notes.map(noteJSON) }
+        if options.summary { result["summary"] = overviewPayload(m, job: job, provenance: provenance) }
+        return result
     }
 
     static func transcriptInfo(_ segments: [MeetingSegment]) -> [String: Any] {
@@ -247,7 +294,7 @@ nonisolated enum MCPMeetingTools {
             "characters": chars,
             "approxTokens": chars / 4,
             "speakers": speakers,
-            "hint": "Read with get_meeting_transcript (paged, filter by from_seconds/to_seconds/speaker) or find moments with search_meetings.",
+            "hint": "Read it with get_meeting(include_transcript=true), paged (cursor, from_seconds, to_seconds, speaker), or find moments with search_meetings.",
         ]
     }
 
@@ -302,14 +349,14 @@ nonisolated enum MCPMeetingTools {
     static func overviewHint(_ status: OverviewStatus, job: MeetingJob?) -> String? {
         switch status {
         case .ready: return nil
-        case .partial: return "The overview text is missing but some sections were recovered. Use them, and read the transcript with get_meeting_transcript for anything else."
-        case .empty: return "Whisperer produced no usable overview for this meeting. Read it with get_meeting_transcript or search_meetings."
+        case .partial: return "The overview text is missing but some sections were recovered. Use them, and read the transcript with get_meeting(include_transcript=true) for anything else."
+        case .empty: return "Whisperer produced no usable overview for this meeting. Read the transcript with get_meeting(include_transcript=true) or search_meetings."
         case .recording: return "The meeting is still being recorded. The overview is written after it stops; check again then."
         case .processing: return "Whisperer is still processing this meeting (stage: \(job?.stage.rawValue ?? "queued")). Check again shortly."
-        case .failed: return "Post-processing failed\(job?.lastError.map { ": \($0)" } ?? ""). The user can retry from the meeting in Whisperer. The transcript is available via get_meeting_transcript."
+        case .failed: return "Post-processing failed\(job?.lastError.map { ": \($0)" } ?? ""). The user can retry from the meeting in Whisperer. The transcript is available via get_meeting(include_transcript=true)."
         case .captureFailed: return "This recording captured no audio, so there is nothing to summarize."
         case .noTranscript: return "The meeting has no transcript text, so no overview can be written."
-        case .notGenerated: return "No overview has been generated (it may have been skipped, or the meeting predates overviews). The user can generate one in Whisperer; meanwhile use get_meeting_transcript or search_meetings."
+        case .notGenerated: return "No overview has been generated (it may have been skipped, or the meeting predates overviews). The user can generate one in Whisperer; meanwhile use get_meeting(include_transcript=true) or search_meetings."
         }
     }
 
@@ -577,7 +624,7 @@ nonisolated enum MCPMeetingTools {
         CallTool.Result(content: [.text(text: "Error: \(message)", annotations: nil, _meta: nil)], isError: true)
     }
 
-    private static func intArg(_ args: [String: Value]?, _ key: String) -> Int? {
+    fileprivate static func intArg(_ args: [String: Value]?, _ key: String) -> Int? {
         switch args?[key] {
         case .int(let i)?: return i
         case .double(let d)?: return Int(d)
@@ -586,7 +633,7 @@ nonisolated enum MCPMeetingTools {
         }
     }
 
-    private static func doubleArg(_ args: [String: Value]?, _ key: String) -> Double? {
+    fileprivate static func doubleArg(_ args: [String: Value]?, _ key: String) -> Double? {
         switch args?[key] {
         case .int(let i)?: return Double(i)
         case .double(let d)?: return d
@@ -595,7 +642,7 @@ nonisolated enum MCPMeetingTools {
         }
     }
 
-    private static func strArg(_ args: [String: Value]?, _ key: String) -> String? {
+    fileprivate static func strArg(_ args: [String: Value]?, _ key: String) -> String? {
         guard case .string(let s) = args?[key] else { return nil }
         return s
     }

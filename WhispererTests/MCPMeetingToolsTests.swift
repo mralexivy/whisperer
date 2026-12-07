@@ -169,13 +169,14 @@ final class MCPMeetingToolsTests: XCTestCase {
 
     func testToolsAndAnnotations() async throws {
         let names = await MainActor.run { MCPMeetingTools.toolDefinitions.map(\.name) }
-        for n in ["list_meetings", "get_meeting", "get_meeting_transcript", "search_meetings", "list_meeting_notes"] {
+        for n in ["list_meetings", "get_meeting", "search_meetings", "list_meeting_notes"] {
             XCTAssertTrue(names.contains(n), n)
         }
         if MCPNoteWrites.enabled {
             XCTAssertTrue(names.contains("add_meeting_note"))
         }
         XCTAssertFalse(names.contains("get_meeting_overview"), "the overview is part of get_meeting, not a second tool")
+        XCTAssertFalse(names.contains("get_meeting_transcript"), "the transcript is part of get_meeting, not a second tool")
         XCTAssertEqual(MCPMeetingTools.writeToolNames, ["add_meeting_note", "update_meeting_note", "delete_meeting_note"])
     }
 
@@ -289,8 +290,76 @@ final class MCPMeetingToolsTests: XCTestCase {
         XCTAssertEqual(MCPMeetingTools.overviewPayload(loaded(summary: fullSummary), job: nil, provenance: local)["generatedBy"] as? String, "this Mac")
     }
 
+    // MARK: get_meeting flags
+
+    private func args(_ pairs: [String: Value]) -> [String: Value]? { pairs }
+
+    func testDefaultsGiveOverviewNotesAndTranscriptSizeButNoTranscriptText() {
+        let o = MCPMeetingTools.MeetingOptions(args(["id": .string("x")]))
+        XCTAssertTrue(o.summary); XCTAssertTrue(o.notes); XCTAssertFalse(o.transcript)
+        let m = loaded(summary: fullSummary, segments: long)
+        let p = MCPMeetingTools.meetingPayload(m, options: o, job: nil, provenance: nil)
+        XCTAssertNotNil(p["summary"]); XCTAssertNotNil(p["notes"])
+        let t = p["transcript"] as? [String: Any]
+        XCTAssertEqual(t?["segments"] as? Int, 2_000)
+        XCTAssertNil(t?["lines"], "a long meeting is not dumped by default")
+    }
+
+    func testIncludeTranscriptReturnsABoundedPageWithCursor() throws {
+        let o = MCPMeetingTools.MeetingOptions(args(["include_transcript": .bool(true), "max_chars": .int(2_000)]))
+        let p = MCPMeetingTools.meetingPayload(loaded(summary: fullSummary, segments: long), options: o, job: nil, provenance: nil)
+        let t = try XCTUnwrap(p["transcript"] as? [String: Any])
+        let lines = try XCTUnwrap(t["lines"] as? [String])
+        XCTAssertLessThanOrEqual(lines.joined(separator: "\n").count, 2_000)
+        XCTAssertEqual(t["returned"] as? Int, lines.count)
+        let next = try XCTUnwrap(t["nextCursor"] as? Int)
+        XCTAssertGreaterThan(next, 0)
+        XCTAssertNotNil(p["summary"], "the overview comes in the same call")
+
+        var o2 = o; o2.cursor = next
+        let second = MCPMeetingTools.meetingPayload(loaded(segments: long), options: o2, job: nil, provenance: nil)
+        let l2 = (second["transcript"] as? [String: Any])?["lines"] as? [String]
+        XCTAssertTrue(l2?.first?.contains("Line \(next) ") == true)
+    }
+
+    func testNarrowingImpliesTheTranscript() {
+        for key in ["cursor", "from_seconds", "to_seconds", "speaker"] {
+            let value: Value = key == "speaker" ? .string("Bob") : .int(10)
+            XCTAssertTrue(MCPMeetingTools.MeetingOptions(args([key: value])).transcript, key)
+        }
+        XCTAssertFalse(MCPMeetingTools.MeetingOptions(args(["include_transcript": .bool(false), "speaker": .string("Bob")])).transcript,
+                       "an explicit false wins")
+        XCTAssertFalse(MCPMeetingTools.MeetingOptions(args(["speaker": .string("  ")])).transcript, "a blank filter is no filter")
+    }
+
+    func testTimeWindowAndSpeakerThroughGetMeeting() throws {
+        let o = MCPMeetingTools.MeetingOptions(args(["from_seconds": .int(600), "to_seconds": .int(660), "speaker": .string("dana")]))
+        let t = try XCTUnwrap(MCPMeetingTools.meetingPayload(loaded(segments: long), options: o, job: nil, provenance: nil)["transcript"] as? [String: Any])
+        let lines = try XCTUnwrap(t["lines"] as? [String])
+        XCTAssertEqual(lines.count, 5)
+        XCTAssertTrue(lines.allSatisfy { $0.contains("] Dana: ") })
+        XCTAssertTrue(t["nextCursor"] is NSNull, "a window ends at to_seconds")
+    }
+
+    func testPartsCanBeDropped() {
+        let o = MCPMeetingTools.MeetingOptions(args(["include_summary": .bool(false), "include_notes": .string("false")]))
+        let p = MCPMeetingTools.meetingPayload(loaded(summary: fullSummary), options: o, job: nil, provenance: nil)
+        XCTAssertNil(p["summary"]); XCTAssertNil(p["notes"])
+        XCTAssertNotNil(p["transcript"], "the size summary is always there")
+        XCTAssertNotNil(MCPMeetingTools.jsonString(p))
+    }
+
+    func testMaxCharsIsClampedAndEmptyTranscriptIsHandled() throws {
+        XCTAssertEqual(MCPMeetingTools.MeetingOptions(args(["max_chars": .int(5)])).maxChars, 500)
+        XCTAssertEqual(MCPMeetingTools.MeetingOptions(args(["max_chars": .int(10_000_000)])).maxChars, MCPMeetingTools.maxPageChars)
+        let o = MCPMeetingTools.MeetingOptions(args(["include_transcript": .bool(true)]))
+        let t = try XCTUnwrap(MCPMeetingTools.meetingPayload(loaded(segments: []), options: o, job: nil, provenance: nil)["transcript"] as? [String: Any])
+        XCTAssertEqual((t["lines"] as? [String])?.count, 0)
+        XCTAssertEqual(t["segments"] as? Int, 0)
+    }
+
     func testToolErrorsAreClear() async throws {
-        let missing = try await MCPMeetingTools.handle(name: "get_meeting_transcript", arguments: ["id": .string("nope")])
+        let missing = try await MCPMeetingTools.handle(name: "get_meeting", arguments: ["id": .string("nope")])
         XCTAssertEqual(missing?.isError, true)
         let unknown = try await MCPMeetingTools.handle(name: "add_meeting_note",
                                                        arguments: ["meeting_id": .string(UUID().uuidString), "text": .string("hi")])
