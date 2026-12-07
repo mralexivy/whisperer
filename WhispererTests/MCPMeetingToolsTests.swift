@@ -169,13 +169,145 @@ final class MCPMeetingToolsTests: XCTestCase {
 
     func testToolsAndAnnotations() async throws {
         let names = await MainActor.run { MCPMeetingTools.toolDefinitions.map(\.name) }
-        for n in ["list_meetings", "get_meeting", "get_meeting_transcript", "search_meetings", "list_meeting_notes"] {
+        for n in ["list_meetings", "get_meeting", "get_meeting_overview", "get_meeting_transcript", "search_meetings", "list_meeting_notes"] {
             XCTAssertTrue(names.contains(n), n)
         }
         if MCPNoteWrites.enabled {
             XCTAssertTrue(names.contains("add_meeting_note"))
         }
         XCTAssertEqual(MCPMeetingTools.writeToolNames, ["add_meeting_note", "update_meeting_note", "delete_meeting_note"])
+    }
+
+    // MARK: Overview
+
+    private func loaded(summary: MeetingAISummary? = nil, segments: [MeetingSegment]? = nil,
+                        inProgress: Bool = false, captureFailed: Bool = false) -> MCPMeetingTools.Loaded {
+        MCPMeetingTools.Loaded(id: UUID(), title: "Roadmap sync", createdAt: Date(timeIntervalSince1970: 0), duration: 600,
+                               wordCount: 10, language: "en", isInProgress: inProgress,
+                               segments: segments ?? [seg(0, "Dana", "Hello")], summary: summary, notes: [],
+                               captureFailed: captureFailed)
+    }
+
+    private func job(_ status: MeetingJobStatus, error: String? = nil) -> MeetingJob {
+        MeetingJob(id: UUID(), stage: .summarizing, status: status, enqueuedAt: Date(), startedAt: nil, attempts: 1, lastError: error)
+    }
+
+    private var fullSummary: MeetingAISummary {
+        MeetingAISummary(overview: "  We agreed the plan.  ",
+                         keyTopics: [TopicItem(text: "Budget", timestampSeconds: 65)],
+                         decisions: [DecisionItem(label: "Ship", text: "Ship in May", timestampSeconds: 130)],
+                         openQuestions: [QuestionItem(text: "Who owns QA?", timestampSeconds: 200)],
+                         nextMeeting: "Tuesday",
+                         actionItems: [MeetingActionItem(text: "Draft spec", ownerName: "Dana", dueLabel: "Fri"),
+                                       MeetingActionItem(text: "Book room", ownerName: "", dueLabel: nil, isDone: true)],
+                         generatedAt: Date(timeIntervalSince1970: 100))
+    }
+
+    func testOverviewStatusForEveryState() {
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(summary: fullSummary), job: nil), .ready)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(summary: fullSummary, inProgress: true), job: nil), .recording)
+        var partial = fullSummary; partial.overview = "  \n"
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(summary: partial), job: nil), .partial)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(summary: .empty), job: nil), .empty)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(), job: job(.running)), .processing)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(), job: job(.queued)), .processing)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(), job: job(.pausedForRecording)), .processing)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(), job: job(.failed, error: "boom")), .failed)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(segments: [], captureFailed: true), job: nil), .captureFailed)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(segments: []), job: nil), .noTranscript)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(segments: [seg(0, "A", "  ")]), job: nil), .noTranscript)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(), job: nil), .notGenerated)
+        XCTAssertEqual(MCPMeetingTools.overviewStatus(loaded(), job: job(.done)), .notGenerated)
+    }
+
+    func testReadyOverviewCarriesEverySection() throws {
+        let p = MCPMeetingTools.overviewPayload(loaded(summary: fullSummary), job: nil, provenance: nil)
+        XCTAssertEqual(p["status"] as? String, "ready")
+        XCTAssertNil(p["hint"])
+        XCTAssertEqual(p["overview"] as? String, "We agreed the plan.", "whitespace is trimmed")
+        let topics = try XCTUnwrap(p["topics"] as? [[String: Any]])
+        XCTAssertEqual(topics.first?["at"] as? String, "1:05")
+        XCTAssertEqual((p["decisions"] as? [[String: Any]])?.first?["label"] as? String, "Ship")
+        XCTAssertEqual((p["openQuestions"] as? [[String: Any]])?.count, 1)
+        let actions = try XCTUnwrap(p["actionItems"] as? [[String: Any]])
+        XCTAssertEqual(actions[0]["owner"] as? String, "Dana")
+        XCTAssertTrue(actions[1]["owner"] is NSNull, "an unowned item reports null, not an empty string")
+        XCTAssertTrue(actions[1]["due"] is NSNull)
+        XCTAssertEqual(actions[1]["done"] as? Bool, true)
+        XCTAssertEqual(p["nextMeeting"] as? String, "Tuesday")
+        XCTAssertEqual(p["emptySections"] as? [String], [])
+        XCTAssertNotNil(p["generatedAt"])
+        XCTAssertNotNil(MCPMeetingTools.jsonString(p), "the payload serialises")
+    }
+
+    func testEmptySectionsAreEmptyArraysNotMissing() throws {
+        let s = MeetingAISummary(overview: "Short chat.", keyTopics: [], decisions: [], openQuestions: [],
+                                 nextMeeting: "  ", actionItems: [], generatedAt: nil)
+        let p = MCPMeetingTools.overviewPayload(loaded(summary: s), job: nil, provenance: nil)
+        XCTAssertEqual(p["status"] as? String, "ready")
+        for key in ["topics", "decisions", "openQuestions", "actionItems"] {
+            XCTAssertEqual((p[key] as? [Any])?.count, 0, key)
+        }
+        XCTAssertTrue(p["nextMeeting"] is NSNull, "a blank next meeting is null")
+        XCTAssertEqual(p["emptySections"] as? [String], ["topics", "decisions", "openQuestions", "actionItems", "nextMeeting"])
+        XCTAssertNil(p["generatedAt"], "older summaries have no timestamp")
+    }
+
+    func testNotReadyStatesExplainThemselvesAndHaveNoSections() {
+        let cases: [(MCPMeetingTools.Loaded, MeetingJob?, String)] = [
+            (loaded(summary: fullSummary, inProgress: true), nil, "recording"),
+            (loaded(), job(.running), "processing"),
+            (loaded(), job(.failed, error: "model unavailable"), "failed"),
+            (loaded(segments: []), nil, "no_transcript"),
+            (loaded(), nil, "not_generated"),
+        ]
+        for (m, j, status) in cases {
+            let p = MCPMeetingTools.overviewPayload(m, job: j, provenance: nil)
+            XCTAssertEqual(p["status"] as? String, status)
+            XCTAssertFalse((p["hint"] as? String ?? "").isEmpty, status)
+            XCTAssertNil(p["topics"], "\(status) must not look like 'generated with no topics'")
+            XCTAssertNil(p["overview"], status)
+        }
+        let failed = MCPMeetingTools.overviewPayload(loaded(), job: job(.failed, error: "model unavailable"), provenance: nil)
+        XCTAssertTrue((failed["hint"] as? String)?.contains("model unavailable") == true)
+    }
+
+    func testPartialOverviewKeepsRecoveredSections() {
+        var partial = fullSummary; partial.overview = ""
+        let p = MCPMeetingTools.overviewPayload(loaded(summary: partial), job: nil, provenance: nil)
+        XCTAssertEqual(p["status"] as? String, "partial")
+        XCTAssertNotNil(p["hint"])
+        XCTAssertEqual((p["topics"] as? [Any])?.count, 1)
+        XCTAssertEqual((p["emptySections"] as? [String])?.contains("overview"), true)
+    }
+
+    func testProvenanceIsReportedForAIAndLocal() {
+        let ai = MeetingAIProvenance(source: AIProviderID.claudeCode.rawValue, model: nil, date: Date())
+        XCTAssertNotNil(MCPMeetingTools.overviewPayload(loaded(summary: fullSummary), job: nil, provenance: ai)["generatedBy"])
+        let local = MeetingAIProvenance(source: "local", model: nil, date: Date())
+        XCTAssertEqual(MCPMeetingTools.overviewPayload(loaded(summary: fullSummary), job: nil, provenance: local)["generatedBy"] as? String, "this Mac")
+    }
+
+    func testOverviewMarkdown() {
+        let md = MCPMeetingTools.overviewMarkdown(loaded(summary: fullSummary), job: nil, provenance: nil)
+        XCTAssertTrue(md.hasPrefix("# Roadmap sync"))
+        for part in ["## Overview", "We agreed the plan.", "- [1:05] Budget", "**Ship** Ship in May", "Who owns QA?",
+                     "- [ ] Draft spec — Dana (due Fri)", "- [x] Book room", "## Next meeting", "Tuesday"] {
+            XCTAssertTrue(md.contains(part), part)
+        }
+        let none = MCPMeetingTools.overviewMarkdown(loaded(), job: nil, provenance: nil)
+        XCTAssertTrue(none.contains("not_generated"))
+        XCTAssertFalse(none.contains("## Overview"))
+        var onlyText = MeetingAISummary.empty; onlyText.overview = "Just this."
+        let sparse = MCPMeetingTools.overviewMarkdown(loaded(summary: onlyText), job: nil, provenance: nil)
+        XCTAssertFalse(sparse.contains("## Topics"), "empty sections are omitted from the text form")
+    }
+
+    func testOverviewToolErrors() async throws {
+        let bad = try await MCPMeetingTools.handle(name: "get_meeting_overview", arguments: ["id": .string("nope")])
+        XCTAssertEqual(bad?.isError, true)
+        let missing = try await MCPMeetingTools.handle(name: "get_meeting_overview", arguments: ["id": .string(UUID().uuidString)])
+        XCTAssertEqual(missing?.isError, true)
     }
 
     func testToolErrorsAreClear() async throws {

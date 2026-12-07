@@ -80,3 +80,15 @@ Facts established while building meeting notes / Ask AI on the user's own AI sub
   (`MeetingNotesService`), otherwise through an atomic Core Data read-modify-write.
 - Verified live: Claude Code (`--allowedTools mcp__whisperer__get_meeting,mcp__whisperer__add_meeting_note`)
   read the newest meeting and added a note authored "Claude", which Ask AI's context then contained.
+
+## `get_meeting_overview` (2026-12-07)
+
+- Returns the whole generated overview (text, topics, decisions, open questions, action items,
+  next meeting, `generatedAt`, `generatedBy`) with an explicit `status`. A missing `summary` in
+  `get_meeting` was ambiguous: still recording, still processing, failed, skipped, no audio and
+  "model found nothing" all looked alike. Status comes from the meeting row plus the
+  `MeetingJobStore` sidecar (`overviewStatus`, pure, tested for every state).
+- Sections are `[]` when a summary exists but a section is empty, and absent when there is no
+  summary, so "none found" never reads as "not generated". `emptySections` lists them.
+- `partial` = overview text missing but sections recovered (truncated model output, lenient decoder).
+- `format: "markdown"` gives a pasteable text form that omits empty sections.
