@@ -758,34 +758,36 @@ struct NoteCard: View {
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundColor(.white.opacity(0.3))
             }
-            // TextEditor, not a vertical-axis TextField: on macOS Return ends editing in the
-            // latter, and notes need line breaks. A hidden Text mirrors the content so the
-            // editor grows with it; the placeholder is drawn by hand because the system one
-            // is dark-on-dark here.
-            ZStack(alignment: .topLeading) {
-                Text(note.text.isEmpty ? " " : note.text + "\n")
-                    .font(.system(size: 13))
-                    .opacity(0)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 0)
-                TextEditor(text: $note.text)
-                    .font(.system(size: 13))
-                    .foregroundColor(.white.opacity(0.85))
-                    .scrollContentBackground(.hidden)
-                    .scrollDisabled(true)
-                    .background(Color.clear)
-                    .tint(Color(hex: note.kind.colorHex))
-                    .focused($editorFocused)
-                    .accessibilityLabel("Note")
-                if note.text.isEmpty {
-                    Text("Note…")
+            // TextEditor, not a vertical-axis TextField: on macOS Return ends editing in the latter,
+            // and notes need line breaks. A hidden Text mirrors the content so the card grows with it;
+            // it alone decides the height, and the editor and the hand-drawn placeholder (the system
+            // one is dark-on-dark here) are laid over it, so the editor's flexible size can never
+            // stretch the card. A trailing newline needs a character after it, or Text drops the line.
+            Text(note.text.isEmpty ? " " : (note.text.hasSuffix("\n") ? note.text + " " : note.text))
+                .font(.system(size: 13))
+                .opacity(0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 5)
+                .overlay(alignment: .topLeading) {
+                    TextEditor(text: $note.text)
                         .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.35))
-                        .padding(.horizontal, 5)
-                        .allowsHitTesting(false)
+                        .foregroundColor(.white.opacity(0.85))
+                        .scrollContentBackground(.hidden)
+                        .scrollDisabled(true)
+                        .background(Color.clear)
+                        .tint(Color(hex: note.kind.colorHex))
+                        .focused($editorFocused)
+                        .accessibilityLabel("Note")
                 }
-            }
+                .overlay(alignment: .topLeading) {
+                    if note.text.isEmpty {
+                        Text("Note…")
+                            .font(.system(size: 13))
+                            .foregroundColor(.white.opacity(0.35))
+                            .padding(.horizontal, 5)
+                            .allowsHitTesting(false)
+                    }
+                }
             .padding(.horizontal, -5)
             .onChange(of: note.text) { onUpdate?(note) }
         }
