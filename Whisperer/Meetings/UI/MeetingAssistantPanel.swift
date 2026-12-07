@@ -730,6 +730,7 @@ struct NoteCard: View {
     var onUpdate: ((MeetingNote) -> Void)?
     var onDelete: (() -> Void)?
     @State private var hovering = false
+    @FocusState private var editorFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -757,15 +758,46 @@ struct NoteCard: View {
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundColor(.white.opacity(0.3))
             }
-            TextField("Note…", text: $note.text, axis: .vertical)
-                .font(.system(size: 13))
-                .foregroundColor(.white.opacity(0.85))
-                .textFieldStyle(.plain)
-                .onChange(of: note.text) { onUpdate?(note) }
+            // TextEditor, not a vertical-axis TextField: on macOS Return ends editing in the
+            // latter, and notes need line breaks. A hidden Text mirrors the content so the
+            // editor grows with it; the placeholder is drawn by hand because the system one
+            // is dark-on-dark here.
+            ZStack(alignment: .topLeading) {
+                Text(note.text.isEmpty ? " " : note.text + "\n")
+                    .font(.system(size: 13))
+                    .opacity(0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 0)
+                TextEditor(text: $note.text)
+                    .font(.system(size: 13))
+                    .foregroundColor(.white.opacity(0.85))
+                    .scrollContentBackground(.hidden)
+                    .scrollDisabled(true)
+                    .background(Color.clear)
+                    .tint(Color(hex: note.kind.colorHex))
+                    .focused($editorFocused)
+                    .accessibilityLabel("Note")
+                if note.text.isEmpty {
+                    Text("Note…")
+                        .font(.system(size: 13))
+                        .foregroundColor(.white.opacity(0.35))
+                        .padding(.horizontal, 5)
+                        .allowsHitTesting(false)
+                }
+            }
+            .padding(.horizontal, -5)
+            .onChange(of: note.text) { onUpdate?(note) }
         }
         .padding(10)
         .background(Color(hex: "14142B"))
         .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .strokeBorder(Color(hex: note.kind.colorHex).opacity(editorFocused ? 0.45 : 0), lineWidth: 1)
+                .allowsHitTesting(false)
+        )
+        .animation(.easeOut(duration: 0.15), value: editorFocused)
         .onHover { hovering = $0 }
     }
 
