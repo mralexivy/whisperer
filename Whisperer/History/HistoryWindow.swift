@@ -11,12 +11,15 @@ import SwiftUI
 // Notification for sidebar toggle
 extension NSNotification.Name {
     static let toggleWorkspaceSidebar = NSNotification.Name("ToggleWorkspaceSidebarNotification")
+    /// The Workspace changed between the full sidebar and the icon rail; `object` is the new minimum window width.
+    static let workspaceMinWidthChanged = NSNotification.Name("WorkspaceMinWidthChangedNotification")
 }
 
 class HistoryWindow: NSWindow {
 
     private static let navyColor = NSColor(red: 0.047, green: 0.047, blue: 0.102, alpha: 1.0)
     private var localKeyMonitor: Any?
+    private var minWidthObserver: Any?
     private var savedToolbar: NSToolbar?
 
     init() {
@@ -30,7 +33,13 @@ class HistoryWindow: NSWindow {
 
         // Configure window
         self.title = "Workspace"
-        self.minSize = NSSize(width: 1060, height: 660)
+        // The rail needs less room than the full sidebar, so the minimum follows the sidebar's width.
+        let startsCollapsed = WorkspaceSidebarMode.storedChoice() ?? false
+        self.minSize = NSSize(width: WorkspaceSidebarMode.minWindowWidth(collapsed: startsCollapsed), height: 660)
+        minWidthObserver = NotificationCenter.default.addObserver(forName: .workspaceMinWidthChanged, object: nil, queue: .main) { [weak self] note in
+            guard let self, let width = note.object as? CGFloat else { return }
+            self.minSize = NSSize(width: width, height: self.minSize.height)
+        }
         self.center()
 
         // Force dark appearance and blend titlebar with content
@@ -86,6 +95,7 @@ class HistoryWindow: NSWindow {
     }
 
     deinit {
+        if let observer = minWidthObserver { NotificationCenter.default.removeObserver(observer) }
         if let monitor = localKeyMonitor {
             NSEvent.removeMonitor(monitor)
         }
@@ -102,8 +112,8 @@ extension HistoryWindow: NSToolbarDelegate {
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
         if itemIdentifier == .sidebarToggle {
             let item = NSToolbarItem(itemIdentifier: .sidebarToggle)
-            item.label = "Toggle Sidebar"
-            item.toolTip = "Show or hide the sidebar"
+            item.label = "Collapse Sidebar"
+            item.toolTip = "Collapse or expand the sidebar"
 
             // Plain borderless button — no rounded background
             let button = NSButton(frame: NSRect(x: 0, y: 0, width: 28, height: 22))

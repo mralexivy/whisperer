@@ -153,7 +153,9 @@ struct HistoryWindowView: View {
     @Environment(\.colorScheme) var colorScheme
     @ObservedObject private var historyManager = HistoryManager.shared
     @State private var selectedSidebarItem: HistorySidebarItem = .recordings
-    @State private var isSidebarCollapsed = false
+    /// The user's own sidebar width choice; nil until they make one, so a narrow window starts as a rail.
+    @State private var sidebarChoice: Bool? = WorkspaceSidebarMode.storedChoice()
+    @State private var windowWidth: CGFloat = 0
 
     #if !APP_STORE
     @StateObject private var commandModeService: CommandModeService = {
@@ -168,15 +170,12 @@ struct HistoryWindowView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // Sidebar (collapsible)
-            if !isSidebarCollapsed {
-                sidebarView
-
-                // Divider
-                Rectangle()
-                    .fill(WhispererColors.border(colorScheme))
-                    .frame(width: 1)
-            }
+            // Sidebar: full, or a slim icon rail
+            WorkspaceSidebar(selection: $selectedSidebarItem, collapsed: isSidebarCollapsed,
+                             statistics: historyManager.statistics, onToggle: toggleSidebar)
+            Rectangle()
+                .fill(WhispererColors.border(colorScheme))
+                .frame(width: 1)
 
             // Main content
             Group {
@@ -210,30 +209,30 @@ struct HistoryWindowView: View {
                 }
             }
         }
-        .frame(minWidth: isSidebarCollapsed ? 720 : 1060, minHeight: 660)
+        .frame(minWidth: WorkspaceSidebarMode.minWindowWidth(collapsed: isSidebarCollapsed), minHeight: 660)
         .background(WhispererColors.background(colorScheme))
+        .background(GeometryReader { proxy in
+            Color.clear
+                .onAppear { windowWidth = proxy.size.width }
+                .onChange(of: proxy.size.width) { _, width in windowWidth = width }
+        })
+        .onAppear { announceMinWidth() }
+        .onChange(of: isSidebarCollapsed) { _, _ in announceMinWidth() }
+        // ⌘\ collapses to icons and back.
+        .background(Button("") { toggleSidebar() }.keyboardShortcut("\\", modifiers: .command).opacity(0).accessibilityHidden(true))
         .onReceive(NotificationCenter.default.publisher(for: .switchToDictionaryTab)) { notification in
             withAnimation(.spring(response: 0.3)) {
                 selectedSidebarItem = .dictionary
-                if isSidebarCollapsed {
-                    isSidebarCollapsed = false
-                }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .switchToAIModesTab)) { _ in
             withAnimation(.spring(response: 0.3)) {
                 selectedSidebarItem = .aiModes
-                if isSidebarCollapsed {
-                    isSidebarCollapsed = false
-                }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .switchToLLMTab)) { _ in
             withAnimation(.spring(response: 0.3)) {
                 selectedSidebarItem = .llm
-                if isSidebarCollapsed {
-                    isSidebarCollapsed = false
-                }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .switchToMeetingStudioTab)) { _ in
@@ -241,264 +240,39 @@ struct HistoryWindowView: View {
                 selectedSidebarItem = .recordings
                 RecordingsWorkspaceModel.shared.isImporting = false
                 RecordingsWorkspaceModel.shared.kindFilter = .meetings
-                if isSidebarCollapsed {
-                    isSidebarCollapsed = false
-                }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .switchToCalendarTab)) { _ in
             withAnimation(.spring(response: 0.3)) {
                 selectedSidebarItem = .calendar
-                if isSidebarCollapsed {
-                    isSidebarCollapsed = false
-                }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .switchToFileTranscriptionTab)) { _ in
             withAnimation(.spring(response: 0.3)) {
                 selectedSidebarItem = .recordings
                 RecordingsWorkspaceModel.shared.isImporting = true
-                if isSidebarCollapsed {
-                    isSidebarCollapsed = false
-                }
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .toggleWorkspaceSidebar)) { _ in
-            withAnimation(.spring(response: 0.3)) {
-                isSidebarCollapsed.toggle()
-            }
-        }
+        .onReceive(NotificationCenter.default.publisher(for: .toggleWorkspaceSidebar)) { _ in toggleSidebar() }
     }
 
-    // MARK: - Sidebar
+    // MARK: - Sidebar width
 
-    private var sidebarView: some View {
-        VStack(spacing: 0) {
-            // Logo/Brand header — pinned; never pushed up under the traffic lights.
-            brandHeader
-
-            // The sidebar is taller than a short window (13 items + stats ≈ 900pt). Instead of
-            // overflowing — SwiftUI then centres the column, sliding the header under the
-            // traffic lights and cutting the bottom off — it sheds the stats card first and
-            // then scrolls the items.
-            ViewThatFits(in: .vertical) {
-                VStack(spacing: 0) {
-                    sidebarNavItems
-                    Spacer(minLength: 12)
-                    if let stats = historyManager.statistics {
-                        sidebarStatsCard(stats)
-                    }
-                    sidebarVersionLabel
-                }
-                VStack(spacing: 0) {
-                    sidebarNavItems
-                    Spacer(minLength: 8)
-                    sidebarVersionLabel
-                }
-                ScrollView(.vertical, showsIndicators: false) {
-                    sidebarNavItems
-                        .padding(.bottom, 12)
-                }
-            }
-            .frame(maxHeight: .infinity, alignment: .top)
-        }
-        .frame(width: 220)
-        .background(WhispererColors.sidebarBackground(colorScheme))
+    private var isSidebarCollapsed: Bool {
+        WorkspaceSidebarMode.isCollapsed(userChoice: sidebarChoice, windowWidth: windowWidth)
     }
 
-    private var sidebarNavItems: some View {
-        VStack(spacing: 4) {
-            ForEach(HistorySidebarItem.visibleItems) { item in
-                SidebarNavItem(
-                    item: item,
-                    isSelected: selectedSidebarItem == item,
-                    colorScheme: colorScheme
-                ) {
-                    withAnimation(.spring(response: 0.3)) {
-                        selectedSidebarItem = item
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 8)
+    /// Tells the window how small it may now get: the rail needs less room than the full sidebar.
+    private func announceMinWidth() {
+        NotificationCenter.default.post(name: .workspaceMinWidthChanged,
+                                        object: WorkspaceSidebarMode.minWindowWidth(collapsed: isSidebarCollapsed))
     }
 
-    private var brandHeader: some View {
-        HStack(spacing: 12) {
-            // App icon — rounded square with blue-purple gradient
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                WhispererColors.accentBlue.opacity(0.18),
-                                WhispererColors.accentPurple.opacity(0.10)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 36, height: 36)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(WhispererColors.accentBlue.opacity(0.25), lineWidth: 0.5)
-                    )
-                    .shadow(color: WhispererColors.accentBlue.opacity(0.15), radius: 6, y: 2)
-
-                Image(systemName: "waveform")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [WhispererColors.accentBlue, WhispererColors.accentPurple],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-            }
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Whisperer")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(WhispererColors.primaryText(colorScheme))
-
-                Text("Workspace")
-                    .font(.system(size: 11))
-                    .foregroundColor(WhispererColors.secondaryText(colorScheme))
-            }
-
-            Spacer()
-        }
-        .padding(20)
-        .frame(height: 84, alignment: .center)
-        .background(WhispererColors.sidebarBackground(colorScheme))
-
-    }
-
-    private func sidebarStatsCard(_ stats: HistoryStatistics) -> some View {
-        VStack(spacing: 14) {
-            sidebarStatRow(label: "RECORDINGS", value: "\(stats.totalRecordings)", valueColor: WhispererColors.accentBlue)
-            sidebarStatRow(label: "WORDS", value: formatSidebarNumber(stats.totalWords), valueColor: .red)
-            sidebarStatRow(label: "AVG WPM", value: "\(stats.averageWPM)", valueColor: .orange)
-            sidebarStatRow(label: "DAYS", value: "\(stats.totalDays)", valueColor: .cyan)
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            WhispererColors.accent.opacity(colorScheme == .dark ? 0.1 : 0.06),
-                            WhispererColors.accent.opacity(colorScheme == .dark ? 0.04 : 0.02),
-                            WhispererColors.cardBackground(colorScheme)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            WhispererColors.accent.opacity(0.2),
-                            WhispererColors.accent.opacity(0.08)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .shadow(
-            color: WhispererColors.accent.opacity(colorScheme == .dark ? 0.08 : 0.04),
-            radius: 8,
-            y: 2
-        )
-        .padding(.horizontal, 12)
-        .padding(.bottom, 8)
-    }
-
-    private func sidebarStatRow(label: String, value: String, valueColor: Color? = nil) -> some View {
-        HStack {
-            Text(label)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(WhispererColors.secondaryText(colorScheme))
-                .tracking(0.8)
-
-            Spacer()
-
-            Text(value)
-                .font(.system(size: 16, weight: .light, design: .rounded))
-                .foregroundColor(valueColor ?? WhispererColors.primaryText(colorScheme))
-        }
-    }
-
-    private func formatSidebarNumber(_ number: Int) -> String {
-        if number >= 1000 {
-            return String(format: "%.1fK", Double(number) / 1000)
-        }
-        return "\(number)"
-    }
-
-    private var sidebarVersionLabel: some View {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-
-        return Text("Whisperer v\(version) (\(build))")
-            .font(.system(size: 10, weight: .medium))
-            .foregroundColor(WhispererColors.secondaryText(colorScheme).opacity(0.4))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-    }
-}
-
-// MARK: - Sidebar Navigation Item
-
-struct SidebarNavItem: View {
-    let item: HistorySidebarItem
-    let isSelected: Bool
-    let colorScheme: ColorScheme
-    let action: () -> Void
-
-    @State private var isHovered = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: item.icon)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(item.color)
-                    .frame(width: 20)
-
-                Text(item.rawValue)
-                    .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
-                    .foregroundColor(isSelected ? WhispererColors.primaryText(colorScheme) : (isHovered ? WhispererColors.primaryText(colorScheme) : WhispererColors.secondaryText(colorScheme)))
-
-                Spacer()
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(isSelected ? item.color.opacity(0.15) : (isHovered ? WhispererColors.elevatedBackground(colorScheme) : Color.clear))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(isSelected ? item.color.opacity(0.3) : Color.clear, lineWidth: 1)
-            )
-            .shadow(
-                color: isSelected ? item.color.opacity(0.06) : Color.clear,
-                radius: 4, y: 1
-            )
-        }
-        .buttonStyle(.plain).pointerOnHover()
-        .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.15)) {
-                isHovered = hovering
-            }
-        }
+    /// Switches between the full sidebar and the icon rail, and remembers the choice.
+    private func toggleSidebar() {
+        let next = !isSidebarCollapsed
+        sidebarChoice = next
+        WorkspaceSidebarMode.store(next)
     }
 }
 
