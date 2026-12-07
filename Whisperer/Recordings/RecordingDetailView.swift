@@ -350,7 +350,12 @@ struct RecordingDetailView: View {
             }
         }
         return SpeakerRenamer.action(meetingID: document.id.uuid, session: session,
-                                     participants: { document.participants }, roster: roster)
+                                     participants: { document.participants }, roster: roster,
+                                     afterRename: { index, name in
+                                        // The edit can land after another recording was opened.
+                                        guard detail.document?.id == document.id else { return }
+                                        detail.applySpeakerRename(index: index, name: name)
+                                     })
     }
 
     /// `ViewThatFits` takes the single row when the reader column is wide enough and otherwise stacks

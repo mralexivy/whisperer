@@ -407,6 +407,9 @@ struct MeetingLiveSpeakerHeader: View {
         }
         .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
         .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86), value: editing)
+        // Leaving the screen mid-edit (another meeting picked in the list) saves what was typed;
+        // it used to vanish with the view.
+        .onDisappear { if editing { commit() } }
     }
 
     // MARK: Resting
@@ -425,6 +428,7 @@ struct MeetingLiveSpeakerHeader: View {
             }
             .padding(.vertical, 2)
             .contentShape(Rectangle())
+            .uiTestFrame("speaker.name")
             .onHover { hovering = $0 }
             .onTapGesture(count: 2) { begin() }
             .help("Double-click to name this speaker")
@@ -471,15 +475,7 @@ struct MeetingLiveSpeakerHeader: View {
                     .foregroundColor(.white.opacity(0.35))
                 SuggestionFlow(spacing: 5) {
                     ForEach(suggestions, id: \.self) { person in
-                        Button { apply(person) } label: {
-                            Text(person)
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundColor(tint)
-                                .padding(.horizontal, 9).padding(.vertical, 3)
-                                .background(Capsule().fill(tint.opacity(0.14)))
-                                .overlay(Capsule().strokeBorder(tint.opacity(0.3), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
+                        InviteNameChip(name: person, tint: tint) { apply(person) }
                     }
                 }
             }
@@ -532,4 +528,30 @@ struct MeetingLiveSpeakerHeader: View {
 
 private extension Optional where Wrapped == SpeakerRenamer.Problem {
     var isTaken: Bool { if case .taken = self { return true } else { return false } }
+}
+
+/// One tap names the voice. Same palette color as the voice itself, brighter under the pointer.
+private struct InviteNameChip: View {
+    let name: String
+    let tint: Color
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(name)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(tint)
+                .padding(.horizontal, 9).padding(.vertical, 3)
+                .background(Capsule().fill(tint.opacity(hovering ? 0.26 : 0.14)))
+                .overlay(Capsule().strokeBorder(tint.opacity(hovering ? 0.6 : 0.3), lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
+        .uiTestFrame("speaker.chip.\(name)")
+        .help("Name this voice \(name)")
+        .accessibilityLabel("Name this voice \(name)")
+    }
 }

@@ -39,6 +39,13 @@ final class RecordingDetailModel: ObservableObject {
                   MeetingManager.shared.meetings.first(where: { $0.id == uuid })?.isInProgress == false else { return }
             self.reload()
         }.store(in: &bag)
+        // A voice was named: the stored copy changed, so show it. A meeting still being recorded is
+        // owned by its session and refreshes itself.
+        center.publisher(for: .meetingSegmentsDidPersist).receive(on: DispatchQueue.main).sink { [weak self] note in
+            guard let self, let uuid = note.object as? UUID, uuid == self.currentID?.uuid,
+                  self.document?.isInProgress == false else { return }
+            self.reload()
+        }.store(in: &bag)
         // Edits made from the list (pin, flag, rename) and by the history store itself.
         HistoryManager.shared.$transcriptions
             .receive(on: DispatchQueue.main)
@@ -81,6 +88,22 @@ final class RecordingDetailModel: ObservableObject {
         self.document = document
         meetingRecord = record
         isLoading = false
+    }
+
+    /// Shows a voice's new name at once, before the write returns; the reload that follows the save
+    /// replaces it with the stored copy. Keyed by index, so two voices never rename together.
+    func applySpeakerRename(index: Int, name: String) {
+        guard var doc = document else { return }
+        func rename(_ ps: inout [TranscriptParagraph]) {
+            for i in ps.indices where (ps[i].speakerIndex ?? 0) == index && ps[i].speakerName != nil { ps[i].speakerName = name }
+        }
+        rename(&doc.paragraphs)
+        if var original = doc.originalParagraphs { rename(&original); doc.originalParagraphs = original }
+        document = doc
+        if var record = meetingRecord {
+            record.segments.renameSpeaker(index: index, to: name)
+            meetingRecord = record
+        }
     }
 
     private var lastModified: Date?
