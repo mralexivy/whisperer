@@ -778,6 +778,7 @@ struct NoteCard: View {
                         .tint(Color(hex: note.kind.colorHex))
                         .focused($editorFocused)
                         .accessibilityLabel("Note")
+                        .uiTestFrame("note.editor")
                 }
                 .overlay(alignment: .topLeading) {
                     if note.text.isEmpty {
