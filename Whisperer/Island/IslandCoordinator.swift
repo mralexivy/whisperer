@@ -17,7 +17,7 @@
 //  - Rate-limited haptic feedback (300 ms minimum between firings).
 //  - Deterministic teardown via teardownHook before panel recycling.
 //
-//  Visibility rule: Island is shown iff `isMeetingMode && !meetingWindowIsVisible`.
+//  Visibility rule: Island is shown iff `isMeetingMode && !meetingWindowIsVisible && !meetingIndicatorHidden`.
 //
 
 import AppKit
@@ -463,7 +463,10 @@ final class IslandCoordinator: ObservableObject {
 
         // The meeting window owns the live UI when it is up; onboarding owns the screen
         // outright. In all these cases the Island stands down entirely.
-        if windowVisible || dictationHUDVisible || !appState.hasCompletedOnboarding {
+        // The same stand-down when the user dismissed the bar for this recording (its X): the menu bar
+        // icon carries the recording from there. A capture failure, handled above, still gets through.
+        let indicatorHidden = inMeeting && appState.meetingIndicatorHidden
+        if windowVisible || indicatorHidden || dictationHUDVisible || !appState.hasCompletedOnboarding {
             if model.presentation != .hidden {
                 model.presentation = .hidden
                 publishViewModel()
@@ -563,6 +566,9 @@ final class IslandCoordinator: ObservableObject {
                 if let session = AppState.shared.activeMeetingSession {
                     MeetingLiveWindowManager.shared.show(session: session)
                 }
+
+            case .hideMeetingIndicator:
+                AppState.shared.meetingIndicatorHidden = true
 
             case .startDictation:
                 // Hands-free: no key is held, so nothing will release to stop it. The dictation
@@ -731,6 +737,7 @@ final class IslandCoordinator: ObservableObject {
 private struct AppStateSnapshot: Equatable {
     let isMeetingMode:          Bool
     let meetingWindowIsVisible: Bool
+    let meetingIndicatorHidden: Bool
     let state:                  RecordingState
     let hasCompletedOnboarding: Bool
     let isMicMuted:             Bool
@@ -748,6 +755,7 @@ private struct AppStateSnapshot: Equatable {
         let a = AppState.shared
         isMeetingMode          = a.isMeetingMode
         meetingWindowIsVisible = a.meetingWindowIsVisible
+        meetingIndicatorHidden = a.meetingIndicatorHidden
         state                  = a.state
         hasCompletedOnboarding = a.hasCompletedOnboarding
         isMicMuted             = a.isMicMuted

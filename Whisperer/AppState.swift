@@ -961,9 +961,17 @@ class AppState: ObservableObject {
     private var forceIdledSession: (id: UUID, archivedFileName: String?, duration: Double)?
 
     // Meeting mode
-    @Published private(set) var activeMeetingSession: MeetingSession?
+    @Published private(set) var activeMeetingSession: MeetingSession? {
+        // The bar's X lasts for one recording: when the meeting is gone the next one starts with it.
+        didSet { if activeMeetingSession == nil, meetingIndicatorHidden { meetingIndicatorHidden = false } }
+    }
+    /// The user pressed the X on the recording bar. The bar stays away for this recording; the menu bar
+    /// icon (with its recording dot) is what shows it is still going. See `MeetingIndicator.swift`.
+    @Published var meetingIndicatorHidden: Bool = false
     private(set) var meetingAudioFileURL: String?
     var isMeetingMode: Bool { activeMeetingSession != nil }
+    /// A meeting is being captured right now (not just finishing up): what the menu bar's recording dot shows.
+    var isRecordingMeeting: Bool { isMeetingMode && state.isRecording }
     /// A meeting records silently on both edges. The feature exists to make starting one cost
     /// nothing socially — a Tink mid-call announces it, and the Pop at the end announces it to
     /// everyone still on the line. Deliberately independent of the Sound Effects picker, which
@@ -6092,8 +6100,13 @@ class AppState: ObservableObject {
         // Raise the floating rail only for a detected call. Starting from Meeting Studio means
         // the user is already watching the transcript there; putting a second copy of it on top
         // of the window they pressed Start in is noise, and it covers what they came to read.
-        if surface == .floatingWindow {
+        meetingIndicatorHidden = false
+        if MeetingWindowPreference.shouldOpenLiveWindow(surface: surface, autoOpen: MeetingWindowPreference.autoOpens()) {
             MeetingLiveWindowManager.shared.show(session: session)
+        } else if surface == .floatingWindow {
+            // The user turned the automatic window off: record quietly. With no window, the small bar at
+            // the bottom of the screen is the surface; the live window opens from it on request.
+            meetingWindowIsVisible = false
         }
 
         // Start silent-meeting watcher before audio begins.

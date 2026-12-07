@@ -63,6 +63,8 @@ enum IslandEvent {
     case micMuteRequested(sessionID: UUID)
     case outputMuteRequested(sessionID: UUID)
     case openWindowRequested
+    /// The bar's X: stop showing the bar for this recording (the menu bar icon still shows it).
+    case hideIndicatorRequested
 
     // Idle launcher row — one event per action.
     case dictateRequested                   // start a hands-free dictation
@@ -92,6 +94,7 @@ enum IslandEffect: Equatable {
     case toggleMicMute
     case toggleOutputMute
     case openMeetingWindow
+    case hideMeetingIndicator
     case startDictation
     case startMeeting
     case openPasteBin

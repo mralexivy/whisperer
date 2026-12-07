@@ -24,8 +24,13 @@ struct WhispererApp: App {
 
     var body: some Scene {
         // Menu bar app - no main window
-        MenuBarExtra("Whisperer", image: "MenuBarIcon") {
+        MenuBarExtra {
             MenuBarView()
+        } label: {
+            // The waveform, with a recording dot for as long as a meeting is being recorded: the one
+            // signal that is always there, even with the window and the bar both closed.
+            Image(MenuBarIconStyle.assetName(recordingMeeting: appState.isRecordingMeeting))
+                .accessibilityLabel(MenuBarIconStyle.accessibilityLabel(recordingMeeting: appState.isRecordingMeeting))
         }
         .menuBarExtraStyle(.window)
         .commands {
@@ -675,6 +680,12 @@ struct MenuBarView: View {
         VStack(spacing: 0) {
             // Header with gradient
             headerView
+
+            // A meeting is being recorded: say so, with the controls to open, show or stop it.
+            if appState.isRecordingMeeting, let session = appState.activeMeetingSession {
+                MeetingRecordingStrip(session: session)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
 
             // Tab bar
             tabBar

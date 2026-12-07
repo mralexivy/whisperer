@@ -217,6 +217,15 @@ struct IslandLayout: View {
             }
             .help("Open the meeting")
             .accessibilityLabel("Open the meeting")
+
+            // Only for a live recording: closing the bar must never hide a status the user still has to read.
+            if live {
+                IslandHoverButton(icon: "xmark", diameter: 18, iconColor: IC.primary.opacity(0.45)) {
+                    coordinator.send(.hideIndicatorRequested)
+                }
+                .help("Hide this bar. Recording continues, and the menu bar icon shows it.")
+                .accessibilityLabel("Hide the recording bar")
+            }
         }
         if isVertical {
             VStack(spacing: 2) { stack }

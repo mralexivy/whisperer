@@ -148,6 +148,9 @@ enum IslandReducer {
         case .openWindowRequested:
             return [.openMeetingWindow]
 
+        case .hideIndicatorRequested:
+            return [.hideMeetingIndicator]
+
         // MARK: Idle launcher row
         //
         // None of these mutate presentation. Whatever they launch takes over the screen

@@ -191,6 +191,7 @@ struct CalendarSettingsRows: View {
 
 struct AutoRecordSettingsRows: View {
     @ObservedObject private var coordinator = MeetingSessionCoordinator.shared
+    @State private var opensWindow = MeetingWindowPreference.autoOpens()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -238,6 +239,16 @@ struct AutoRecordSettingsRows: View {
                       isOn: Binding(get: { coordinator.autoStopWhenCallEnds },
                                     set: { coordinator.autoStopWhenCallEnds = $0 }))
 
+            Divider().background(MBColors.border).padding(.vertical, 2)
+
+            toggleRow("Open the meeting window automatically",
+                      subtitle: opensWindow
+                          ? "The live notes window opens beside your call when recording starts."
+                          : "Recording starts quietly with a small bar at the bottom of the screen. Open the window from the bar any time; its X hides the bar, and the menu bar icon shows the recording.",
+                      isOn: Binding(get: { opensWindow },
+                                    set: { opensWindow = $0; MeetingWindowPreference.setAutoOpens($0) }))
+                .uiTestFrame("settings.autoOpenMeetingWindow")
+
             if !coordinator.excludedBundleIDs.isEmpty {
                 Divider().background(MBColors.border).padding(.vertical, 2)
                 HStack {
@@ -255,6 +266,7 @@ struct AutoRecordSettingsRows: View {
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: coordinator.autoRecordEnabled)
+        .animation(.easeInOut(duration: 0.2), value: opensWindow)
     }
 
     static func appName(_ bundleID: String) -> String {
