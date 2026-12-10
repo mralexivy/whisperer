@@ -224,3 +224,12 @@ Rows use `ModelRow`, onboarding and the meeting prep view read the same record. 
   tripped the 120 s stall ceiling. Download first, then hold the slot only to load from disk.
 - **Draw the bar (`ModelDownloadBar`).** `ProgressView` turns grey when its window is not key,
   which the menu bar popover often is not.
+
+## Recording bar (Island nub)
+
+- **Keep the trailing control a visible margin from the bar's edge (≥ 8 pt).** The recording bar's
+  row (`IslandLayout.recordingNubBody`) ends in `nubControls`, whose last item is the small hide X.
+  With `.padding(.trailing, 3)` the X read as touching the border (user report 2026-12-10); it is
+  now 8. When adding or removing a button at the end of that row, check the trailing gap on a
+  screenshot, not just the code. The bar's width is fixed, so extra padding squeezes the controls
+  rather than widening the bar: adjust the width in the same change if it gets cramped.

@@ -182,7 +182,7 @@ struct IslandLayout: View {
                     nubControls
                 }
                 .padding(.leading, 10)
-                .padding(.trailing, 3)
+                .padding(.trailing, 8)
                 .environment(\.layoutDirection, .leftToRight)
             }
         }
