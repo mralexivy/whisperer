@@ -242,7 +242,7 @@ final class ProviderCardModelTests: XCTestCase {
         XCTAssertEqual(card(.chatGPT, .notSignedIn(hint: "")).primary, .connectChatGPT)
         let ready = card(.chatGPT, .ready(detail: "gpt"))
         XCTAssertTrue(ready.secondary.contains(.disconnectChatGPT))
-        XCTAssertEqual(ready.badge, "Preview")
+        XCTAssertNil(ready.badge)
     }
 
     func testAPIKeyFlow() {
