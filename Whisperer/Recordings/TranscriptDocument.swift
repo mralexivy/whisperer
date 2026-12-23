@@ -86,6 +86,99 @@ nonisolated struct StoredParagraph: Codable, Equatable, Sendable {
     var end: Double?
 }
 
+// MARK: - Talk share
+
+/// How much of a meeting's talking one speaker did.
+nonisolated struct SpeakerShare: Identifiable, Equatable, Sendable {
+    let name: String
+    let speakerIndex: Int
+    let seconds: Double
+    let words: Int
+    /// Whole numbers that add up to 100 across the meeting's speakers.
+    var percent: Int
+    /// The unrounded part of the whole, 0...1.
+    var fraction: Double
+
+    var id: String { name }
+    var percentLabel: String { percent == 0 && fraction > 0 ? "<1%" : "\(percent)%" }
+
+    /// Measured in speaking time; in words when the transcript carries no timing. Largest share first.
+    static func shares(of paragraphs: [TranscriptParagraph]) -> [SpeakerShare] {
+        var order: [String] = []
+        var totals: [String: (index: Int, seconds: Double, words: Int)] = [:]
+        for paragraph in paragraphs {
+            guard let name = paragraph.speakerName, !name.isEmpty else { continue }
+            if totals[name] == nil { order.append(name); totals[name] = (paragraph.speakerIndex ?? 0, 0, 0) }
+            if let start = paragraph.start, let end = paragraph.end { totals[name]?.seconds += max(0, end - start) }
+            totals[name]?.words += paragraph.text.split(whereSeparator: \.isWhitespace).count
+        }
+        let timed = totals.values.contains { $0.seconds > 0 }
+        func weight(_ name: String) -> Double { timed ? totals[name]!.seconds : Double(totals[name]!.words) }
+        let whole = order.reduce(0) { $0 + weight($1) }
+        guard whole > 0 else { return [] }
+
+        var shares = order.map { name in
+            let total = totals[name]!
+            let fraction = weight(name) / whole
+            return SpeakerShare(name: name, speakerIndex: total.index, seconds: total.seconds, words: total.words,
+                                percent: Int(fraction * 100), fraction: fraction)
+        }
+        // Largest remainder, so rounding never shows 99% or 101%.
+        let leftover = max(0, 100 - shares.reduce(0) { $0 + $1.percent })
+        let byRemainder = shares.indices.sorted {
+            shares[$0].fraction * 100 - Double(shares[$0].percent) > shares[$1].fraction * 100 - Double(shares[$1].percent)
+        }
+        for index in byRemainder.prefix(leftover) { shares[index].percent += 1 }
+        return shares.enumerated()
+            .sorted { $0.element.fraction != $1.element.fraction ? $0.element.fraction > $1.element.fraction : $0.offset < $1.offset }
+            .map(\.element)
+    }
+}
+
+/// A label that looks like it belongs to someone else in the meeting.
+nonisolated struct SpeakerMergeSuggestion: Identifiable, Equatable, Sendable {
+    enum Reason: Equatable, Sendable {
+        /// The recognizer heard one voice; only some of its cards were named.
+        case sameVoice
+        /// A small unnamed voice that mostly appears inside one person's turns.
+        case insideTurns
+    }
+
+    let merge: SpeakerMerge
+    let reason: Reason
+    var id: String { merge.source }
+
+    static let maxStrayFraction = 0.1
+
+    static func suggestions(for paragraphs: [TranscriptParagraph]) -> [SpeakerMergeSuggestion] {
+        let shares = SpeakerShare.shares(of: paragraphs)
+        let named = shares.filter { ![MeetingSegment].isDefaultSpeakerName($0.name) }
+        let voices = paragraphs.compactMap { p in p.speakerName.map { (name: $0, index: p.speakerIndex ?? 0) } }
+        var found: [SpeakerMergeSuggestion] = []
+        for share in shares where [MeetingSegment].isDefaultSpeakerName(share.name) {
+            let numbers = Set(voices.filter { $0.name == share.name }.map(\.index))
+            if let owner = named.first(where: { owner in voices.contains { $0.name == owner.name && numbers.contains($0.index) } }) {
+                found.append(.init(merge: .init(source: share.name, target: owner.name), reason: .sameVoice))
+                continue
+            }
+            // With two voices, a short reply inside the other's turn is just a conversation.
+            guard shares.count > 2, share.fraction < maxStrayFraction else { continue }
+            var hosts: [String: Int] = [:]
+            var total = 0
+            for i in voices.indices where voices[i].name == share.name {
+                total += 1
+                guard i > 0, i < voices.count - 1, voices[i - 1].name == voices[i + 1].name,
+                      voices[i - 1].name != share.name else { continue }
+                hosts[voices[i - 1].name, default: 0] += 1
+            }
+            if let host = hosts.max(by: { $0.value < $1.value }), host.value * 2 > total {
+                found.append(.init(merge: .init(source: share.name, target: host.key), reason: .insideTurns))
+            }
+        }
+        return found
+    }
+}
+
 // MARK: - Document
 
 nonisolated struct TranscriptDocument: Identifiable, Equatable, Sendable {

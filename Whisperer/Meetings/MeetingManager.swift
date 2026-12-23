@@ -345,6 +345,48 @@ class MeetingManager: ObservableObject {
         // In-memory update handled by MeetingDetailViewModel.renameSpeakerInMemory
     }
 
+    // MARK: - Speaker merge
+
+    /// Folds speakers together in a finished meeting. Returns every card's earlier label, for Undo;
+    /// nil when nothing changed.
+    func mergeSpeakers(meetingID: UUID, _ merges: [SpeakerMerge]) async -> [UUID: SpeakerLabel]? {
+        await rewriteSpeakers(meetingID: meetingID) { $0.merge(merges) }
+    }
+
+    func restoreSpeakers(meetingID: UUID, _ labels: [UUID: SpeakerLabel]) async {
+        _ = await rewriteSpeakers(meetingID: meetingID) { $0.restore(labels) }
+    }
+
+    private func rewriteSpeakers(meetingID: UUID,
+                                 _ change: @escaping @Sendable (inout [MeetingSegment]) -> Void) async -> [UUID: SpeakerLabel]? {
+        let ctx = database.newBackgroundContext()
+        let enc = encoder
+        let dec = decoder
+        let prior: [UUID: SpeakerLabel]? = await ctx.perform {
+            let req = MeetingEntity.fetchRequest()
+            req.predicate = NSPredicate(format: "id == %@", meetingID as CVarArg)
+            req.fetchLimit = 1
+            guard let entity = try? ctx.fetch(req).first,
+                  let data = entity.segmentsJSON?.data(using: .utf8),
+                  let stored = try? dec.decode([MeetingSegment].self, from: data) else { return nil }
+            // The names on screen came from a normalized read, so match in the same numbering.
+            var segments = stored.normalizedSpeakerOrder()
+            let before = segments.speakerLabels
+            change(&segments)
+            guard segments.speakerLabels != before,
+                  let encoded = try? enc.encode(segments),
+                  let json = String(data: encoded, encoding: .utf8) else { return nil }
+            entity.segmentsJSON = json
+            do { try ctx.save() } catch {
+                Logger.error("Speaker merge failed to save for meeting \(meetingID): \(error)", subsystem: .app)
+                return nil
+            }
+            return before
+        }
+        if prior != nil { NotificationCenter.default.post(name: .meetingSegmentsDidPersist, object: meetingID) }
+        return prior
+    }
+
     // MARK: - Finalize
 
     func finalizeSession(meetingID: UUID, duration: Double, audioFileURL: String?) async {

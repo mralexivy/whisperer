@@ -53,6 +53,20 @@ enum SpeakerNaming {
     }
 }
 
+// MARK: - Merge
+
+/// Which voice a card belongs to — what a merge changes and its undo puts back.
+nonisolated struct SpeakerLabel: Equatable, Sendable {
+    let index: Int
+    let name: String
+}
+
+/// Two labels that are one person: everything `source` said becomes `target`'s.
+nonisolated struct SpeakerMerge: Equatable, Sendable {
+    let source: String
+    let target: String
+}
+
 // MARK: - Array<MeetingSegment> helpers
 
 extension Array where Element == MeetingSegment {
@@ -92,6 +106,29 @@ extension Array where Element == MeetingSegment {
     static func isDefaultSpeakerName(_ name: String) -> Bool {
         guard name.hasPrefix("Speaker ") else { return false }
         return Int(name.dropFirst("Speaker ".count)) != nil
+    }
+
+    var speakerLabels: [UUID: SpeakerLabel] {
+        Dictionary(map { ($0.id, SpeakerLabel(index: $0.speakerIndex, name: $0.speakerName)) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Applied in order. Matched by name, because two names can sit on one voice number.
+    mutating func merge(_ merges: [SpeakerMerge]) {
+        for merge in merges where merge.source != merge.target {
+            guard let index = first(where: { $0.speakerName == merge.target })?.speakerIndex else { continue }
+            for i in indices where self[i].speakerName == merge.source {
+                self[i].speakerIndex = index
+                self[i].speakerName = merge.target
+            }
+        }
+    }
+
+    mutating func restore(_ labels: [UUID: SpeakerLabel]) {
+        for i in indices {
+            guard let label = labels[self[i].id] else { continue }
+            self[i].speakerIndex = label.index
+            self[i].speakerName = label.name
+        }
     }
 
     /// Renames every segment belonging to `speakerIndex` to `name`.

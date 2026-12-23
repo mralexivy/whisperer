@@ -38,6 +38,7 @@ struct RecordingDetailView: View {
     @State private var confirmDelete = false
     @State private var hiddenSpeakers: Set<String> = []
     @State private var overviewReveal: OverviewSection?
+    @State private var mergeUndo: (meetingID: UUID, labels: [UUID: SpeakerLabel])?
     @FocusState private var titleFocused: Bool
     @FocusState private var searchFocused: Bool
     @AppStorage("timeFormat") private var timeFormat = "12h"
@@ -93,7 +94,7 @@ struct RecordingDetailView: View {
             }
         }
         .onAppear { titleDraft = document.title; search.setParagraphs(visibleParagraphs) }
-        .onChange(of: document.id) { _, _ in titleDraft = document.title; search.clear(); searching = false; hiddenSpeakers = []; overviewReveal = nil }
+        .onChange(of: document.id) { _, _ in titleDraft = document.title; search.clear(); searching = false; hiddenSpeakers = []; overviewReveal = nil; mergeUndo = nil }
         .onChange(of: document.title) { _, title in if !titleFocused { titleDraft = title } }
         .onChange(of: visibleParagraphs) { _, paragraphs in search.setParagraphs(paragraphs) }
         .confirmationDialog("Delete this recording?", isPresented: $confirmDelete) {
@@ -229,7 +230,14 @@ struct RecordingDetailView: View {
             switch document.kind {
             case .meeting:
                 let names = document.speakerNames.isEmpty ? document.participants.map { $0.displayName } : document.speakerNames
-                if !names.isEmpty {
+                let shares = SpeakerShare.shares(of: document.paragraphs)
+                // One voice is always 100%, which says nothing.
+                if shares.count > 1 {
+                    SpeakerTalkStrip(shares: shares, suggestions: SpeakerMergeSuggestion.suggestions(for: document.paragraphs),
+                                     canMerge: meetings.processingPhases[document.id.uuid] == nil,
+                                     merge: { merge($0, in: document.id.uuid) })
+                        .id(document.id.key)
+                } else if !names.isEmpty {
                     HStack(spacing: -7) {
                         ForEach(Array(names.prefix(4).enumerated()), id: \.offset) { index, name in
                             let tint = speakerColor(for: index)
@@ -257,10 +265,34 @@ struct RecordingDetailView: View {
                 }
                 .font(.system(size: 13)).foregroundColor(Color.white.opacity(0.65))
             }
+            if let mergeUndo, mergeUndo.meetingID == document.id.uuid {
+                Button { undoMerge() } label: {
+                    Label("Undo merge", systemImage: "arrow.uturn.backward")
+                        .font(.system(size: 12.5, weight: .medium)).foregroundColor(accent)
+                }
+                .buttonStyle(.plain).fixedSize()
+                .uiTestFrame("recordings.merge.undo")
+            }
             Spacer()
             contextAction(document)
         }
         .frame(minHeight: 28)
+    }
+
+    private func merge(_ merges: [SpeakerMerge], in meetingID: UUID) {
+        Task {
+            guard let before = await MeetingManager.shared.mergeSpeakers(meetingID: meetingID, merges) else { return }
+            // A hidden name may no longer exist.
+            hiddenSpeakers = []
+            mergeUndo = (meetingID, before)
+        }
+    }
+
+    private func undoMerge() {
+        guard let undo = mergeUndo else { return }
+        mergeUndo = nil
+        hiddenSpeakers = []
+        Task { await MeetingManager.shared.restoreSpeakers(meetingID: undo.meetingID, undo.labels) }
     }
 
     @ViewBuilder private func contextAction(_ document: TranscriptDocument) -> some View {
@@ -282,6 +314,7 @@ struct RecordingDetailView: View {
                 withAnimation(.easeInOut(duration: 0.15)) { tab = .overview }
             }
             .uiTestFrame("recordings.summaryChip")
+            .fixedSize()
         }
     }
 
@@ -626,6 +659,220 @@ struct RecordingDetailView: View {
                 MeetingTranscriptRefiner.shared.start(meetingID: id, segments: segments, audioURL: audioURL, forcedLanguage: language)
             }
         }
+    }
+}
+
+// MARK: - Talk share
+
+/// The meeting's speakers with how much each one talked. Clicking opens the breakdown.
+/// Gives up names, then everything but the avatars, before it would ever cut text off.
+private struct SpeakerTalkStrip: View {
+    let shares: [SpeakerShare]
+    let suggestions: [SpeakerMergeSuggestion]
+    let canMerge: Bool
+    let merge: ([SpeakerMerge]) -> Void
+
+    @State private var open = false
+    @State private var hovering = false
+
+    var body: some View {
+        Button { open.toggle() } label: {
+            ViewThatFits(in: .horizontal) {
+                row(limit: 4, names: true, percents: true)
+                row(limit: 4, names: false, percents: true)
+                row(limit: 3, names: false, percents: false)
+            }
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .overlay(alignment: .topTrailing) {
+                if canMerge, !suggestions.isEmpty {
+                    Circle().fill(WhispererColors.accent).frame(width: 7, height: 7).allowsHitTesting(false)
+                }
+            }
+            .background(Capsule().fill(Color.white.opacity(hovering || open ? 0.07 : 0)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, -8)
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
+        .help(suggestions.isEmpty ? "Talk time" : "Talk time · some speakers look like the same person")
+        .accessibilityLabel("Talk time. " + shares.map { "\($0.name) \($0.percentLabel)" }.joined(separator: ", "))
+        .uiTestFrame("recordings.talkShare")
+        .popover(isPresented: $open, arrowEdge: .bottom) {
+            SpeakerTalkBreakdown(shares: shares, suggestions: canMerge ? suggestions : [], canMerge: canMerge, merge: merge)
+        }
+    }
+
+    private func row(limit: Int, names: Bool, percents: Bool) -> some View {
+        HStack(spacing: percents ? 16 : 4) {
+            ForEach(shares.prefix(limit)) { share in
+                HStack(spacing: 7) {
+                    SpeakerShareAvatar(share: share)
+                    if names {
+                        Text(share.name).font(.system(size: 13)).foregroundColor(Color.white.opacity(0.65))
+                    }
+                    if percents {
+                        Text(share.percentLabel)
+                            .font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundColor(.white)
+                    }
+                }
+            }
+            if shares.count > limit {
+                Text("+\(shares.count - limit)").font(.system(size: 12, weight: .medium)).foregroundColor(Color.white.opacity(0.5))
+            }
+        }
+        .lineLimit(1)
+        .fixedSize()
+    }
+}
+
+/// Initials inside a ring filled to the speaker's share.
+private struct SpeakerShareAvatar: View {
+    let share: SpeakerShare
+
+    var body: some View {
+        let tint = speakerColor(for: share.speakerIndex)
+        Text(String(share.name.split(separator: " ").prefix(2).compactMap { $0.first }).uppercased())
+            .font(.system(size: 9.5, weight: .bold)).foregroundColor(tint)
+            .frame(width: 24, height: 24)
+            .background(Circle().fill(tint.opacity(0.18)))
+            .padding(3)
+            .overlay(Circle().stroke(tint.opacity(0.2), lineWidth: 2).padding(1))
+            .overlay(
+                Circle().trim(from: 0, to: share.fraction)
+                    .stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(1))
+    }
+}
+
+struct SpeakerTalkBreakdown: View {
+    let shares: [SpeakerShare]
+    let suggestions: [SpeakerMergeSuggestion]
+    let canMerge: Bool
+    let merge: ([SpeakerMerge]) -> Void
+
+    private var timed: Bool { shares.contains { $0.seconds > 0 } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Talk time").font(.system(size: 14, weight: .semibold)).foregroundColor(.white)
+                Spacer()
+                if timed {
+                    Text(FileTranscriptClock.format(shares.reduce(0) { $0 + $1.seconds }) + " spoken")
+                        .font(.system(size: 11.5)).monospacedDigit().foregroundColor(Color.white.opacity(0.4))
+                }
+            }
+            splitBar
+            if !suggestions.isEmpty { suggestionCard }
+            if shares.count > 6 {
+                ScrollView { rows }.frame(height: 260)
+            } else {
+                rows
+            }
+            Text((timed ? "Share of the time someone was speaking." : "Share of words spoken: this recording has no timing.")
+                 + (canMerge ? " Merging can be undone." : ""))
+                .font(.system(size: 11)).foregroundColor(Color.white.opacity(0.35))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(width: 320)
+        .background(Color(hex: "14142B"))
+    }
+
+    private var suggestionCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Looks like the same person", systemImage: "sparkles")
+                    .font(.system(size: 11.5, weight: .semibold)).foregroundColor(WhispererColors.accent)
+                Spacer()
+                if suggestions.count > 1 { mergeButton("Merge all") { merge(suggestions.map(\.merge)) } }
+            }
+            ForEach(suggestions) { suggestion in
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(suggestion.merge.source) → \(suggestion.merge.target)")
+                            .font(.system(size: 12.5, weight: .medium)).foregroundColor(.white).lineLimit(1)
+                        Text(suggestion.reason == .sameVoice ? "Same voice" : "Possibly: short lines inside their turns")
+                            .font(.system(size: 11)).foregroundColor(Color.white.opacity(0.45))
+                    }
+                    Spacer(minLength: 6)
+                    mergeButton("Merge") { merge([suggestion.merge]) }
+                        .uiTestFrame("speakers.merge.\(suggestion.merge.source)")
+                }
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WhispererColors.accent.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .stroke(WhispererColors.accent.opacity(0.3), lineWidth: 1).allowsHitTesting(false))
+    }
+
+    private func mergeButton(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 11.5, weight: .semibold)).foregroundColor(.white)
+                .padding(.horizontal, 10).frame(height: 24)
+                .background(Capsule().fill(WhispererColors.accent))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain).fixedSize()
+    }
+
+    private func mergeMenu(_ share: SpeakerShare) -> some View {
+        Menu {
+            Section("Merge \(share.name) into") {
+                ForEach(shares.filter { $0.name != share.name }) { other in
+                    Button(other.name) { merge([SpeakerMerge(source: share.name, target: other.name)]) }
+                }
+            }
+        } label: {
+            Image(systemName: "arrow.triangle.merge").font(.system(size: 12)).foregroundColor(Color.white.opacity(0.55))
+                .frame(width: 24, height: 24)
+        }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .help("Merge into another speaker")
+        .accessibilityLabel("Merge \(share.name) into another speaker")
+    }
+
+    private var splitBar: some View {
+        GeometryReader { geometry in
+            let gap: CGFloat = 2
+            let width = max(0, geometry.size.width - gap * CGFloat(shares.count - 1))
+            HStack(spacing: gap) {
+                ForEach(shares) { share in
+                    Rectangle().fill(speakerColor(for: share.speakerIndex)).frame(width: width * share.fraction)
+                }
+            }
+        }
+        .frame(height: 8)
+        .clipShape(Capsule())
+    }
+
+    private var rows: some View {
+        VStack(spacing: 12) {
+            ForEach(shares) { share in
+                HStack(spacing: 10) {
+                    SpeakerShareAvatar(share: share)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(share.name).font(.system(size: 13, weight: .medium)).foregroundColor(.white).lineLimit(1)
+                        Text(detail(share))
+                            .font(.system(size: 11)).monospacedDigit().foregroundColor(Color.white.opacity(0.4))
+                    }
+                    Spacer(minLength: 8)
+                    Text(share.percentLabel)
+                        .font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundColor(.white)
+                        .frame(minWidth: 40, alignment: .trailing)
+                    if canMerge { mergeMenu(share) }
+                }
+                .accessibilityElement(children: .contain)
+            }
+        }
+    }
+
+    private func detail(_ share: SpeakerShare) -> String {
+        let words = "\(share.words.formatted()) word\(share.words == 1 ? "" : "s")"
+        return timed ? "\(FileTranscriptClock.format(share.seconds)) · \(words)" : words
     }
 }
 

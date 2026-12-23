@@ -475,6 +475,10 @@ class MeetingSession: ObservableObject {
             guard let self else { return }
 
             self.refreshAutomaticSpeakerNames(force: true)
+            // Cards stored before a voice was named still carry "Speaker N" on disk.
+            for (index, name) in self.speakerNames.sorted(by: { $0.key < $1.key }) {
+                await MeetingManager.shared.renameSpeaker(meetingID: id, speakerIndex: index, newName: name)
+            }
             let finalSegments = self.segments
             let transcript = finalSegments.map { $0.text }.joined(separator: " ")
             Logger.info("Meeting session stop: segments=\(finalSegments.count), transcript=\(transcript.count) chars", subsystem: .transcription)
