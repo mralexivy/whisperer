@@ -50,7 +50,8 @@ struct RecordingsWorkspaceView: View {
         GeometryReader { geo in
             let layout = RecordingsWorkspaceLayout(total: geo.size.width, sidebarWidth: CGFloat(sidebarWidth),
                                 wantsSidebar: sidebarVisible, focus: model.focusMode,
-                                hasDocument: detail.document != nil && !model.isImporting)
+                                // The column keeps its place while the next recording loads.
+                                hasDocument: (detail.document != nil || detail.isLoading) && !model.isImporting)
             HStack(spacing: 0) {
                 if layout.showsList {
                     RecordingsListView(model: model, session: session)
@@ -67,6 +68,9 @@ struct RecordingsWorkspaceView: View {
                         isLive: document.kind == .meeting && session.isRecording && session.meetingID == document.id.uuid)
                         .frame(width: layout.sidebarWidth)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
+                } else if layout.showsSidebar {
+                    ResizeHandle(width: $sidebarWidth, range: Self.sidebarRange)
+                    Color(hex: "0A0A18").frame(width: layout.sidebarWidth)
                 }
             }
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: layout.showsList)
@@ -90,12 +94,6 @@ struct RecordingsWorkspaceView: View {
         .onChange(of: detail.document) { _, document in
             playback.select(document)
             revealPending()
-            if let document, !RecordingSidebarPolicy.tabs(for: document.kind).contains(sidebarTab) {
-                sidebarTab = RecordingSidebarPolicy.defaultTab(for: document.kind)
-            }
-        }
-        .onChange(of: detail.document?.id) { _, _ in
-            if let kind = detail.document?.kind { sidebarTab = RecordingSidebarPolicy.defaultTab(for: kind) }
         }
         .onChange(of: session.meetingID) { _, id in
             // A recording that starts selects its own row once, as the Meeting Notes page did.
