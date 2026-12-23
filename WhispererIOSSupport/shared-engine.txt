@@ -1,0 +1,40 @@
+# Files under Whisperer/ compiled into the WhispererIOS target as well.
+# Apply with: python3 scripts/ios/configure-ios-target.py
+# Rule: a file listed here must not import AppKit or reach AppState. Guard Mac-only code with #if os(macOS).
+Core/Logger.swift
+Core/EventRingBuffer.swift
+Core/SafeLock.swift
+Core/ObjCExceptionCatcher.m
+Transcription/WhisperBridge.swift
+Transcription/ModelChecksums.swift
+Transcription/ModelSources.swift
+Transcription/ModelDownloader.swift
+Transcription/ModelDownloadConsent.swift
+Transcription/ModelDownloadProgress.swift
+Transcription/WhisperModel.swift
+Transcription/VADSegmenter.swift
+Transcription/SpeechAnalyzer/AppleLanguageID.swift
+Transcription/SpeechAnalyzer/DictationAssets.swift
+Transcription/SpeechAnalyzer/SpeechAnalyzerBridge.swift
+Audio/SileroVAD.swift
+Meetings/Intelligence/MeetingNotesSchema.swift
+Meetings/EvidenceSelector.swift
+Transcription/BackendStreamingPolicy.swift
+Meetings/Intelligence/MeetingIntelligenceProvider.swift
+Meetings/MeetingSegment.swift
+Transcription/FluidAudio/ParakeetModelVariant.swift
+Transcription/SpeechAnalyzer/SystemLivePreviewBridge.swift
+Transcription/TranscriptRepetition.swift
+Transcription/TranscriptionBackend.swift
+Core/ComputeLedger.swift
+Core/HealthTypes.swift
+Transcription/LanguageProbe.swift
+Transcription/LivePreviewEngine.swift
+Compliance/MarketPolicy.swift
+Store/ProAccess.swift
+Meetings/LiveParagraphSegmenter.swift
+Store/StoreManager.swift
+Core/AppEnvironment.swift
+Meetings/Intelligence/AppleIntelligenceProvider.swift
+Transcription/ForegroundGate.swift
+Meetings/Intelligence/MeetingCloudPrompts.swift

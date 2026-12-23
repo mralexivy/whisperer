@@ -100,6 +100,19 @@ When asked to debug app behavior, check what the app just did, or verify a chang
   groups in App Store Connect, and the Paid Apps agreement was being accepted.)
 - Server + sync plan: `docs/exec-plans/cloud-sync.md`.
 
+## iOS app (`WhispererIOS`)
+
+An iPhone/iPad app in the same project, sharing a fixed list of engine files with the Mac app. Design and decisions: `docs/design-docs/ios/adr-ios-foundation.md`, tokens: `WhispererIOS/DESIGN-iOS.md` (not the macOS navy palette), submission plan: `docs/exec-plans/ios-app-store-submission.md`, facts: `docs/knowledge/ios/`.
+
+- **Shared files** are listed in `WhispererIOSSupport/shared-engine.txt`. Edit it, then run `python3 scripts/ios/configure-ios-target.py`; never hand-edit the target's exception set in `project.pbxproj`. A shared file must not import AppKit or reach `AppState`; guard Mac-only code with `#if os(macOS)` / `#if canImport(AppKit)`. After touching one, build **both** schemes.
+- **Build:** `scripts/ios/build-whisper-xcframework.sh` once per checkout (output `whisper.cpp/build-ios/`, git-ignored), then
+  `xcodebuild build -project Whisperer.xcodeproj -scheme WhispererIOS -destination "generic/platform=iOS Simulator"`.
+- **Tests** (Swift Testing, fast, no models; the Mac "never run the whole suite" rule does not apply): `xcodebuild test … -scheme WhispererIOS -destination "platform=iOS Simulator,id=<id>" -only-testing:WhispererIOSTests`. UI flows: `-only-testing:WhispererIOSUITests` (launches with `-uiTestingPreviewServices`). Real-model tests are opt-in (`TEST_RUNNER_WHISPERER_E2E_WHISPER=1`). Use one simulator per run; parallel `xcodebuild test` on the same simulator kills test hosts.
+- **Never** open the workspace in the Xcode app through the Xcode MCP and then run `xcodebuild`: it deletes `Package.resolved`. Close it first and check `git status`.
+- Services are protocols in `WhispererIOS/Core/Services.swift`; `AppComposition` (`App/WhispererIOSApp.swift`) is the only place they are wired. UI code uses the narrow `LibraryStore.setTitle/setFavorite/...` updates, never a whole-row `upsert` of a possibly stale `Recording`.
+- Same no-silent-downloads rule as macOS: every model or speech-asset download starts from a button that names its size.
+- App Store Connect actions for iOS (adding the platform, products, TestFlight, submission) need explicit owner confirmation each time.
+
 ## Documentation
 
 **Read these with the Read tool when the task calls for it — do NOT use `@` imports here.**

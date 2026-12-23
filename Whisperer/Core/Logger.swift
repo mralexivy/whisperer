@@ -12,7 +12,9 @@
 import Foundation
 import os
 import os.log
+#if canImport(AppKit)
 import AppKit
+#endif
 
 // MARK: - Log Level
 
@@ -259,8 +261,13 @@ nonisolated final class Logger: @unchecked Sendable {
         anchorFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSXXXXX"
 
         // Create log directory
+        #if os(macOS)
         logsDir = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Logs/Whisperer")
+        #else
+        logsDir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Logs/Whisperer")
+        #endif
         try? FileManager.default.createDirectory(at: logsDir, withIntermediateDirectories: true)
 
         // Use today's date in the filename
@@ -483,6 +490,7 @@ nonisolated final class Logger: @unchecked Sendable {
         return shared.logsDir
     }
 
+#if canImport(AppKit)
     @MainActor static func openLogInFinder() {
         // Open the logs folder so users can see all logs including crash.log
         NSWorkspace.shared.open(logsDirectoryURL)
@@ -491,6 +499,7 @@ nonisolated final class Logger: @unchecked Sendable {
     @MainActor static func openLogInConsole() {
         NSWorkspace.shared.open(logFileURL)
     }
+#endif
 
     // MARK: - Packing
 

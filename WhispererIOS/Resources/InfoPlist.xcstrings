@@ -1,0 +1,72 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer records your voice to turn it into text on this device. Audio stays on your iPhone unless you share it."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer מקליט את הקול שלך כדי להמיר אותו לטקסט במכשיר הזה. האודיו נשאר ב-iPhone שלך אלא אם תשתף אותו."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer записывает ваш голос, чтобы превратить его в текст на этом устройстве. Аудио остаётся на вашем iPhone, пока вы им не поделитесь."
+          }
+        }
+      }
+    },
+    "NSRemindersFullAccessUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer adds the action items you choose to Reminders. It only adds items after you confirm."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer מוסיף לתזכורות את המשימות שבחרת. פריטים מתווספים רק לאחר האישור שלך."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer добавляет выбранные вами задачи в Напоминания. Пункты добавляются только после вашего подтверждения."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer uses on-device speech recognition to transcribe your recordings. Nothing is sent to a server."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer משתמש בזיהוי דיבור במכשיר כדי לתמלל את ההקלטות שלך. דבר אינו נשלח לשרת."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisperer использует распознавание речи на устройстве для расшифровки ваших записей. Ничего не отправляется на сервер."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

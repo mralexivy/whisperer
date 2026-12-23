@@ -12,7 +12,9 @@
 //  press, meeting detection) may only download what the user already agreed to, and otherwise asks.
 //
 
+#if canImport(AppKit)
 import AppKit
+#endif
 import Foundation
 
 nonisolated enum ModelDownloadConsent {
@@ -51,6 +53,7 @@ nonisolated enum ModelDownloadConsent {
 
 /// The question asked when something automatic needs a download the user has not agreed to yet
 /// (for example the shortcut is pressed on a Mac whose onboarding was skipped).
+#if os(macOS)
 @MainActor
 enum ModelDownloadPrompt {
     /// True when the user chose to download. Names the model and its size and offers "Not Now".
@@ -66,3 +69,4 @@ enum ModelDownloadPrompt {
         return alert.runModal() == .alertFirstButtonReturn
     }
 }
+#endif

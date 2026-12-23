@@ -375,7 +375,7 @@ nonisolated struct AppleIntelligenceProvider: MeetingIntelligenceProvider {
     /// caller fall back to the MLX model, so each case only chooses the message.
     static func map(_ error: Error) -> Error {
         if error is CancellationError || error is MeetingAIProviderError { return error }
-        if #available(macOS 27.0, *), let e = error as? LanguageModelError {
+        if #available(macOS 27.0, iOS 27.0, *), let e = error as? LanguageModelError {
             switch e {
             case .contextSizeExceeded:           return MeetingAIProviderError.contextTooLong
             case .unsupportedLanguageOrLocale:   return MeetingAIProviderError.unsupportedLanguage
@@ -389,6 +389,7 @@ nonisolated struct AppleIntelligenceProvider: MeetingIntelligenceProvider {
     }
 
     @available(macOS, deprecated: 27.0, message: "Superseded by LanguageModelError")
+    @available(iOS, deprecated: 27.0, message: "Superseded by LanguageModelError")
     private static func mapLegacy(_ error: Error) -> Error {
         guard let e = error as? LanguageModelSession.GenerationError else {
             return MeetingAIProviderError.server(status: 0, body: error.localizedDescription)

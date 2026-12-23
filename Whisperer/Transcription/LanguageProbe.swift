@@ -114,14 +114,18 @@ actor LanguageProbe {
     /// The engine the probe runs on, resolved per call: the main engine can load, unload or be
     /// switched between sessions.
     enum Source: Sendable {
+#if canImport(MLX)
         case qwen3(Qwen3ASRBridge)
+#endif
         case whisper(WhisperBridge)
         /// Apple's dictation models, one pass per candidate locale (`AppleLanguageID`).
         case apple
 
         var name: String {
             switch self {
+#if canImport(MLX)
             case .qwen3: return "Qwen3"
+#endif
             case .whisper: return "V3"
             case .apple: return "Apple"
             }
@@ -130,7 +134,9 @@ actor LanguageProbe {
         /// Silence-calibration strength chosen per engine (see the header).
         var calibration: Float {
             switch self {
+#if canImport(MLX)
             case .qwen3: return 1.0
+#endif
             case .whisper: return 0.5
             case .apple: return 0
             }
@@ -142,7 +148,9 @@ actor LanguageProbe {
         /// user's 9 dictations were right at 1.00. Whisper V3 was stable from 1.0 s.
         var earliestSeconds: Double {
             switch self {
+#if canImport(MLX)
             case .qwen3: return 2.0
+#endif
             case .whisper: return 1.0
             // Apple's word confidences need a few words; at 1 s there are often none.
             case .apple: return 2.0
@@ -151,7 +159,9 @@ actor LanguageProbe {
 
         nonisolated var identity: ObjectIdentifier {
             switch self {
+#if canImport(MLX)
             case .qwen3(let bridge): return ObjectIdentifier(bridge)
+#endif
             case .whisper(let bridge): return ObjectIdentifier(bridge)
             case .apple: return ObjectIdentifier(AppleLanguageIDToken.shared)
             }
@@ -185,11 +195,13 @@ actor LanguageProbe {
         _ = await calibrate(source, codes: codes)
         // MLX compiles per input length: the first 2 s probe of a session cost 835–1029 ms cold
         // against ~150 ms warm. Run each checkpoint length once here instead.
+#if canImport(MLX)
         if case .qwen3 = source {
             for seconds in [source.earliestSeconds, SystemLivePreviewBridge.lateProbeSeconds] {
                 _ = await Self.logScores(source, samples: [Float](repeating: 0, count: Int(seconds * 16_000)), codes: codes)
             }
         }
+#endif
     }
 
     /// The most likely of `allowed` for `samples` (16 kHz mono), with probabilities renormalized
@@ -253,12 +265,14 @@ actor LanguageProbe {
     /// Per-code log-scores: Qwen3 name-token logits, or log of whisper's language probabilities.
     private static func logScores(_ source: Source, samples: [Float], codes: [String]) async -> [String: Float]? {
         switch source {
+#if canImport(MLX)
         case .qwen3(let bridge):
             let available = codes.filter { Qwen3ASREngine.forcedLanguageTokens[$0] != nil }
             guard available.count == codes.count else { return nil }
             let started = ContinuousClock.now
             defer { ComputeLedger.add(.languageID, seconds: started.duration(to: .now).seconds) }
             return await bridge.languageLogits(samples: samples, codes: codes)
+#endif
         case .whisper(let bridge):
             guard let probabilities = await Task.detached(priority: .userInitiated, operation: {
                 bridge.detectLanguage(samples: samples, minProbability: 0)

@@ -35,6 +35,7 @@
 		1038D7602F266EF900490030 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1038D75F2F266EF900490030 /* Foundation.framework */; };
 		10962F933029EB0C00838810 /* MCP in Frameworks */ = {isa = PBXBuildFile; productRef = MMCC00022F40000100000002 /* MCP */; };
 		10963648302CF02000838810 /* SwiftOGG in Frameworks */ = {isa = PBXBuildFile; productRef = 0FF600022F40000100000002 /* SwiftOGG */; };
+		56B0CAD230B5EEFC00951207 /* WhispererShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 56B0CAC830B5EEFC00951207 /* WhispererShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AACC00062F40000100000001 /* FluidAudio in Frameworks */ = {isa = PBXBuildFile; productRef = AACC00032F40000100000001 /* FluidAudio */; };
 		AACC00072F40000100000002 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = AACC00042F40000100000002 /* MLXLLM */; };
 		AACC00082F40000100000003 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = AACC00052F40000100000003 /* MLXLMCommon */; };
@@ -51,6 +52,27 @@
 			remoteGlobalIDString = AA5510013030000100000003;
 			remoteInfo = "Privacy driver build";
 		};
+		56B0748830B5ED1000951207 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1038D4772F26382700490030 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 56B0747A30B5ED0E00951207;
+			remoteInfo = WhispererIOS;
+		};
+		56B0749230B5ED1000951207 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1038D4772F26382700490030 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 56B0747A30B5ED0E00951207;
+			remoteInfo = WhispererIOS;
+		};
+		56B0CAD030B5EEFC00951207 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1038D4772F26382700490030 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 56B0CAC730B5EEFC00951207;
+			remoteInfo = WhispererShare;
+		};
 		BBTT00092F50000100000009 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1038D4772F26382700490030 /* Project object */;
@@ -59,6 +81,20 @@
 			remoteInfo = whisperer;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		56B0CAD330B5EEFC00951207 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				56B0CAD230B5EEFC00951207 /* WhispererShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		1038D47F2F26382700490030 /* whisperer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = whisperer.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -590,16 +626,70 @@
 		1038D75B2F266EE000490030 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/Metal.framework; sourceTree = DEVELOPER_DIR; };
 		1038D75D2F266EE900490030 /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/Accelerate.framework; sourceTree = DEVELOPER_DIR; };
 		1038D75F2F266EF900490030 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		56B0747B30B5ED0E00951207 /* WhispererIOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WhispererIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		56B0748730B5ED1000951207 /* WhispererIOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WhispererIOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		56B0749130B5ED1000951207 /* WhispererIOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WhispererIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		56B0CAC830B5EEFC00951207 /* WhispererShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WhispererShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBTT00022F50000100000002 /* WhispererTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WhispererTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		56B0CAD930B5EEFC00951207 /* Exceptions for "WhispererShare" folder in "WhispererShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 56B0CAC730B5EEFC00951207 /* WhispererShare */;
+		};
 		AABB00112F00000000000001 /* Exceptions for "Whisperer" folder in "whisperer" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = 1038D47E2F26382700490030 /* whisperer */;
+		};
+		AABB00112F00000000000002 /* Exceptions for "Whisperer" folder in "WhispererIOS" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Audio/SileroVAD.swift,
+				Compliance/MarketPolicy.swift,
+				Core/AppEnvironment.swift,
+				Core/ComputeLedger.swift,
+				Core/EventRingBuffer.swift,
+				Core/HealthTypes.swift,
+				Core/Logger.swift,
+				Core/ObjCExceptionCatcher.m,
+				Core/SafeLock.swift,
+				Meetings/EvidenceSelector.swift,
+				Meetings/Intelligence/AppleIntelligenceProvider.swift,
+				Meetings/Intelligence/MeetingCloudPrompts.swift,
+				Meetings/Intelligence/MeetingIntelligenceProvider.swift,
+				Meetings/Intelligence/MeetingNotesSchema.swift,
+				Meetings/LiveParagraphSegmenter.swift,
+				Meetings/MeetingSegment.swift,
+				Store/ProAccess.swift,
+				Store/StoreManager.swift,
+				Transcription/BackendStreamingPolicy.swift,
+				Transcription/FluidAudio/ParakeetModelVariant.swift,
+				Transcription/ForegroundGate.swift,
+				Transcription/LanguageProbe.swift,
+				Transcription/LivePreviewEngine.swift,
+				Transcription/ModelChecksums.swift,
+				Transcription/ModelDownloadConsent.swift,
+				Transcription/ModelDownloadProgress.swift,
+				Transcription/ModelDownloader.swift,
+				Transcription/ModelSources.swift,
+				Transcription/SpeechAnalyzer/AppleLanguageID.swift,
+				Transcription/SpeechAnalyzer/DictationAssets.swift,
+				Transcription/SpeechAnalyzer/SpeechAnalyzerBridge.swift,
+				Transcription/SpeechAnalyzer/SystemLivePreviewBridge.swift,
+				Transcription/TranscriptRepetition.swift,
+				Transcription/TranscriptionBackend.swift,
+				Transcription/VADSegmenter.swift,
+				Transcription/WhisperBridge.swift,
+				Transcription/WhisperModel.swift,
+			);
+			target = 56B0747A30B5ED0E00951207 /* WhispererIOS */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -608,8 +698,32 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				AABB00112F00000000000001 /* Exceptions for "Whisperer" folder in "whisperer" target */,
+				AABB00112F00000000000002 /* Exceptions for "Whisperer" folder in "WhispererIOS" target */,
 			);
 			path = Whisperer;
+			sourceTree = "<group>";
+		};
+		56B0747C30B5ED0E00951207 /* WhispererIOS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WhispererIOS;
+			sourceTree = "<group>";
+		};
+		56B0748A30B5ED1000951207 /* WhispererIOSTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WhispererIOSTests;
+			sourceTree = "<group>";
+		};
+		56B0749430B5ED1000951207 /* WhispererIOSUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WhispererIOSUITests;
+			sourceTree = "<group>";
+		};
+		56B0CAC930B5EEFC00951207 /* WhispererShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				56B0CAD930B5EEFC00951207 /* Exceptions for "WhispererShare" folder in "WhispererShare" target */,
+			);
+			path = WhispererShare;
 			sourceTree = "<group>";
 		};
 		BBTT000B2F5000010000000B /* WhispererTests */ = {
@@ -647,6 +761,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		56B0747830B5ED0E00951207 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0748430B5ED1000951207 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0748E30B5ED1000951207 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0CAC530B5EEFC00951207 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BBTT00042F50000100000004 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -662,6 +804,10 @@
 			children = (
 				1038D4812F26382700490030 /* Whisperer */,
 				BBTT000B2F5000010000000B /* WhispererTests */,
+				56B0747C30B5ED0E00951207 /* WhispererIOS */,
+				56B0748A30B5ED1000951207 /* WhispererIOSTests */,
+				56B0749430B5ED1000951207 /* WhispererIOSUITests */,
+				56B0CAC930B5EEFC00951207 /* WhispererShare */,
 				1038D4D92F26429700490030 /* Frameworks */,
 				1038D4802F26382700490030 /* Products */,
 			);
@@ -672,6 +818,10 @@
 			children = (
 				1038D47F2F26382700490030 /* whisperer.app */,
 				BBTT00022F50000100000002 /* WhispererTests.xctest */,
+				56B0747B30B5ED0E00951207 /* WhispererIOS.app */,
+				56B0748730B5ED1000951207 /* WhispererIOSTests.xctest */,
+				56B0749130B5ED1000951207 /* WhispererIOSUITests.xctest */,
+				56B0CAC830B5EEFC00951207 /* WhispererShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1983,6 +2133,98 @@
 			productReference = 1038D47F2F26382700490030 /* whisperer.app */;
 			productType = "com.apple.product-type.application";
 		};
+		56B0747A30B5ED0E00951207 /* WhispererIOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56B074A330B5ED1000951207 /* Build configuration list for PBXNativeTarget "WhispererIOS" */;
+			buildPhases = (
+				56B0747730B5ED0E00951207 /* Sources */,
+				56B0747830B5ED0E00951207 /* Frameworks */,
+				56B0747930B5ED0E00951207 /* Resources */,
+				56B0CAD330B5EEFC00951207 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				56B0CAD130B5EEFC00951207 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				56B0747C30B5ED0E00951207 /* WhispererIOS */,
+			);
+			name = WhispererIOS;
+			packageProductDependencies = (
+			);
+			productName = WhispererIOS;
+			productReference = 56B0747B30B5ED0E00951207 /* WhispererIOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		56B0748630B5ED1000951207 /* WhispererIOSTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56B074A430B5ED1000951207 /* Build configuration list for PBXNativeTarget "WhispererIOSTests" */;
+			buildPhases = (
+				56B0748330B5ED1000951207 /* Sources */,
+				56B0748430B5ED1000951207 /* Frameworks */,
+				56B0748530B5ED1000951207 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				56B0748930B5ED1000951207 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				56B0748A30B5ED1000951207 /* WhispererIOSTests */,
+			);
+			name = WhispererIOSTests;
+			packageProductDependencies = (
+			);
+			productName = WhispererIOSTests;
+			productReference = 56B0748730B5ED1000951207 /* WhispererIOSTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		56B0749030B5ED1000951207 /* WhispererIOSUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56B074A530B5ED1000951207 /* Build configuration list for PBXNativeTarget "WhispererIOSUITests" */;
+			buildPhases = (
+				56B0748D30B5ED1000951207 /* Sources */,
+				56B0748E30B5ED1000951207 /* Frameworks */,
+				56B0748F30B5ED1000951207 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				56B0749330B5ED1000951207 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				56B0749430B5ED1000951207 /* WhispererIOSUITests */,
+			);
+			name = WhispererIOSUITests;
+			packageProductDependencies = (
+			);
+			productName = WhispererIOSUITests;
+			productReference = 56B0749130B5ED1000951207 /* WhispererIOSUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		56B0CAC730B5EEFC00951207 /* WhispererShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56B0CAD830B5EEFC00951207 /* Build configuration list for PBXNativeTarget "WhispererShare" */;
+			buildPhases = (
+				56B0CAC430B5EEFC00951207 /* Sources */,
+				56B0CAC530B5EEFC00951207 /* Frameworks */,
+				56B0CAC630B5EEFC00951207 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				56B0CAC930B5EEFC00951207 /* WhispererShare */,
+			);
+			name = WhispererShare;
+			packageProductDependencies = (
+			);
+			productName = WhispererShare;
+			productReference = 56B0CAC830B5EEFC00951207 /* WhispererShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		BBTT00012F50000100000001 /* WhispererTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = BBTT00082F50000100000008 /* Build configuration list for PBXNativeTarget "WhispererTests" */;
@@ -2011,11 +2253,25 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2620;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
 					1038D47E2F26382700490030 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					56B0747A30B5ED0E00951207 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					56B0748630B5ED1000951207 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 56B0747A30B5ED0E00951207;
+					};
+					56B0749030B5ED1000951207 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 56B0747A30B5ED0E00951207;
+					};
+					56B0CAC730B5EEFC00951207 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 					BBTT00012F50000100000001 = {
 						CreatedOnToolsVersion = 26.2;
@@ -2029,6 +2285,8 @@
 			knownRegions = (
 				en,
 				Base,
+				he,
+				ru,
 			);
 			mainGroup = 1038D4762F26382700490030;
 			minimizedProjectReferenceProxies = 1;
@@ -2048,12 +2306,44 @@
 				AA5510013030000100000003 /* Privacy driver build */,
 				1038D47E2F26382700490030 /* whisperer */,
 				BBTT00012F50000100000001 /* WhispererTests */,
+				56B0747A30B5ED0E00951207 /* WhispererIOS */,
+				56B0748630B5ED1000951207 /* WhispererIOSTests */,
+				56B0749030B5ED1000951207 /* WhispererIOSUITests */,
+				56B0CAC730B5EEFC00951207 /* WhispererShare */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		1038D47D2F26382700490030 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0747930B5ED0E00951207 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0748530B5ED1000951207 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0748F30B5ED1000951207 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0CAC630B5EEFC00951207 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -2123,6 +2413,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		56B0747730B5ED0E00951207 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0748330B5ED1000951207 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0748D30B5ED1000951207 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56B0CAC430B5EEFC00951207 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BBTT00032F50000100000003 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -2133,6 +2451,21 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		56B0748930B5ED1000951207 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 56B0747A30B5ED0E00951207 /* WhispererIOS */;
+			targetProxy = 56B0748830B5ED1000951207 /* PBXContainerItemProxy */;
+		};
+		56B0749330B5ED1000951207 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 56B0747A30B5ED0E00951207 /* WhispererIOS */;
+			targetProxy = 56B0749230B5ED1000951207 /* PBXContainerItemProxy */;
+		};
+		56B0CAD130B5EEFC00951207 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 56B0CAC730B5EEFC00951207 /* WhispererShare */;
+			targetProxy = 56B0CAD030B5EEFC00951207 /* PBXContainerItemProxy */;
+		};
 		AA5510013030000100000002 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = AA5510013030000100000003 /* Privacy driver build */;
@@ -2423,6 +2756,533 @@
 			};
 			name = Release;
 		};
+		56B0749730B5ED1000951207 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WhispererIOSSupport/WhispererIOS.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_PREVIEWS = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/whisper.cpp/include $(SRCROOT)/whisper.cpp/ggml/include $(SRCROOT)/Whisperer/Core";
+				INFOPLIST_FILE = WhispererIOSSupport/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Whisperer;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/whisper.cpp/build-ios/device";
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/whisper.cpp/build-ios/simulator";
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-lwhispercpp -lc++ -framework Metal -framework MetalKit -framework Accelerate";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.whisperer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = WhispererIOSSupport/WhispererIOS-Bridging-Header.h;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		56B0749830B5ED1000951207 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WhispererIOSSupport/WhispererIOS.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_PREVIEWS = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/whisper.cpp/include $(SRCROOT)/whisper.cpp/ggml/include $(SRCROOT)/Whisperer/Core";
+				INFOPLIST_FILE = WhispererIOSSupport/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Whisperer;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/whisper.cpp/build-ios/device";
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/whisper.cpp/build-ios/simulator";
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-lwhispercpp -lc++ -framework Metal -framework MetalKit -framework Accelerate";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.whisperer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = WhispererIOSSupport/WhispererIOS-Bridging-Header.h;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		56B0749930B5ED1000951207 /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WhispererIOSSupport/WhispererIOS.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_PREVIEWS = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/whisper.cpp/include $(SRCROOT)/whisper.cpp/ggml/include $(SRCROOT)/Whisperer/Core";
+				INFOPLIST_FILE = WhispererIOSSupport/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Whisperer;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/whisper.cpp/build-ios/device";
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/whisper.cpp/build-ios/simulator";
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-lwhispercpp -lc++ -framework Metal -framework MetalKit -framework Accelerate";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.whisperer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = WhispererIOSSupport/WhispererIOS-Bridging-Header.h;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = AppStore;
+		};
+		56B0749A30B5ED1000951207 /* AppStoreChina */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WhispererIOSSupport/WhispererIOS.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_PREVIEWS = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/whisper.cpp/include $(SRCROOT)/whisper.cpp/ggml/include $(SRCROOT)/Whisperer/Core";
+				INFOPLIST_FILE = WhispererIOSSupport/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Whisperer;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/whisper.cpp/build-ios/device";
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/whisper.cpp/build-ios/simulator";
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "-lwhispercpp -lc++ -framework Metal -framework MetalKit -framework Accelerate";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.whisperer;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = WhispererIOSSupport/WhispererIOS-Bridging-Header.h;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = AppStoreChina;
+		};
+		56B0749B30B5ED1000951207 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/whisper.cpp/include $(SRCROOT)/whisper.cpp/ggml/include $(SRCROOT)/Whisperer/Core";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.WhispererIOSTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WhispererIOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WhispererIOS";
+			};
+			name = Debug;
+		};
+		56B0749C30B5ED1000951207 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/whisper.cpp/include $(SRCROOT)/whisper.cpp/ggml/include $(SRCROOT)/Whisperer/Core";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.WhispererIOSTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WhispererIOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WhispererIOS";
+			};
+			name = Release;
+		};
+		56B0749D30B5ED1000951207 /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/whisper.cpp/include $(SRCROOT)/whisper.cpp/ggml/include $(SRCROOT)/Whisperer/Core";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.WhispererIOSTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WhispererIOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WhispererIOS";
+			};
+			name = AppStore;
+		};
+		56B0749E30B5ED1000951207 /* AppStoreChina */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/whisper.cpp/include $(SRCROOT)/whisper.cpp/ggml/include $(SRCROOT)/Whisperer/Core";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.WhispererIOSTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WhispererIOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WhispererIOS";
+			};
+			name = AppStoreChina;
+		};
+		56B0749F30B5ED1000951207 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.WhispererIOSUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WhispererIOS;
+			};
+			name = Debug;
+		};
+		56B074A030B5ED1000951207 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.WhispererIOSUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WhispererIOS;
+			};
+			name = Release;
+		};
+		56B074A130B5ED1000951207 /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.WhispererIOSUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WhispererIOS;
+			};
+			name = AppStore;
+		};
+		56B074A230B5ED1000951207 /* AppStoreChina */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.WhispererIOSUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WhispererIOS;
+			};
+			name = AppStoreChina;
+		};
+		56B0CAD430B5EEFC00951207 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WhispererIOSSupport/WhispererShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WhispererShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Whisperer;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.whisperer.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		56B0CAD530B5EEFC00951207 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WhispererIOSSupport/WhispererShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WhispererShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Whisperer;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.whisperer.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		56B0CAD630B5EEFC00951207 /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WhispererIOSSupport/WhispererShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WhispererShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Whisperer;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.whisperer.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = AppStore;
+		};
+		56B0CAD730B5EEFC00951207 /* AppStoreChina */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WhispererIOSSupport/WhispererShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WhispererShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Whisperer;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ivy.whisperer.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = AppStoreChina;
+		};
 		AA5510013030000100000005 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -2667,14 +3527,6 @@
 			};
 			name = Release;
 		};
-		CC5510013070000100000007 /* AppStoreChina */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				SHIELD_EMBED_DESTINATION = "$(BUILT_PRODUCTS_DIR)/whisperer.app/Contents/Resources/PrivacyShield";
-			};
-			name = AppStoreChina;
-		};
 		CC0000012F70000100000001 /* AppStoreChina */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -2817,7 +3669,6 @@
 		CC0000032F70000100000003 /* AppStoreChina */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "CHINA_EDITION $(inherited)";
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 13;
@@ -2833,12 +3684,21 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "CHINA_EDITION $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "Whisperer/Whisperer-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/whisperer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/whisperer";
+			};
+			name = AppStoreChina;
+		};
+		CC5510013070000100000007 /* AppStoreChina */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				SHIELD_EMBED_DESTINATION = "$(BUILT_PRODUCTS_DIR)/whisperer.app/Contents/Resources/PrivacyShield";
 			};
 			name = AppStoreChina;
 		};
@@ -2863,6 +3723,50 @@
 				1038D48C2F26382900490030 /* Release */,
 				AABB00022F60000100000002 /* AppStore */,
 				CC0000022F70000100000002 /* AppStoreChina */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		56B074A330B5ED1000951207 /* Build configuration list for PBXNativeTarget "WhispererIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56B0749730B5ED1000951207 /* Debug */,
+				56B0749830B5ED1000951207 /* Release */,
+				56B0749930B5ED1000951207 /* AppStore */,
+				56B0749A30B5ED1000951207 /* AppStoreChina */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		56B074A430B5ED1000951207 /* Build configuration list for PBXNativeTarget "WhispererIOSTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56B0749B30B5ED1000951207 /* Debug */,
+				56B0749C30B5ED1000951207 /* Release */,
+				56B0749D30B5ED1000951207 /* AppStore */,
+				56B0749E30B5ED1000951207 /* AppStoreChina */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		56B074A530B5ED1000951207 /* Build configuration list for PBXNativeTarget "WhispererIOSUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56B0749F30B5ED1000951207 /* Debug */,
+				56B074A030B5ED1000951207 /* Release */,
+				56B074A130B5ED1000951207 /* AppStore */,
+				56B074A230B5ED1000951207 /* AppStoreChina */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		56B0CAD830B5EEFC00951207 /* Build configuration list for PBXNativeTarget "WhispererShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56B0CAD430B5EEFC00951207 /* Debug */,
+				56B0CAD530B5EEFC00951207 /* Release */,
+				56B0CAD630B5EEFC00951207 /* AppStore */,
+				56B0CAD730B5EEFC00951207 /* AppStoreChina */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

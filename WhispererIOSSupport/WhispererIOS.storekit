@@ -1,0 +1,104 @@
+{
+  "identifier" : "B7D2A4C1",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "14.99",
+      "familyShareable" : false,
+      "internalID" : "6700000201",
+      "localizations" : [
+        {
+          "description" : "Pay once. Unlocks Pro on iPhone, iPad and Mac.",
+          "displayName" : "Whisperer Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.ivy.whisperer.pro",
+      "referenceName" : "Whisperer Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21500001",
+      "localizations" : [
+
+      ],
+      "name" : "Whisperer Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "5.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "6700000202",
+          "introductoryOffer" : {
+            "internalID" : "6700000212",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "All Pro features, billed monthly.",
+              "displayName" : "Whisperer Pro Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.ivy.whisperer.ios.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Whisperer Pro Monthly",
+          "subscriptionGroupID" : "21500001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "29.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6700000203",
+          "localizations" : [
+            {
+              "description" : "All Pro features, billed yearly.",
+              "displayName" : "Whisperer Pro Annual",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.ivy.whisperer.ios.pro.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Whisperer Pro Annual",
+          "subscriptionGroupID" : "21500001",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
