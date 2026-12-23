@@ -677,7 +677,9 @@ struct LiveNotesPane: View {
                 .font(.system(size: 13))
                 .foregroundColor(.white.opacity(0.3))
             Text(isLive ? "Add timestamped notes while recording"
-                        : "Add your thoughts — or let Claude, Codex or ChatGPT add theirs through MCP. Ask AI reads them all.")
+                        : AskSession.isAvailable
+                            ? "Add your thoughts — or let Claude, Codex or ChatGPT add theirs through MCP. Ask AI reads them all."
+                            : "Add your thoughts, or let apps on this Mac add theirs through MCP.")
                 .font(.system(size: 12))
                 .foregroundColor(.white.opacity(0.25))
                 .multilineTextAlignment(.center)

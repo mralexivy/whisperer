@@ -433,7 +433,7 @@ struct MCPConnectPageView: View {
             advancedGroup("Notes") {
                 settingRow(icon: "note.text.badge.plus", color: Color(hex: "06B6D4"),
                            title: "Let AI apps add notes",
-                           helper: "Claude, Codex and others can save their thoughts to a meeting. They show up labelled with the app's name, Ask AI uses them, and apps can only change notes they added — never yours.") {
+                           helper: "Claude, Codex and others can save their thoughts to a meeting. They show up labelled with the app's name, and apps can only change notes they added — never yours.") {
                     Toggle("", isOn: $allowNoteWrites)
                         .toggleStyle(.switch)
                         .tint(WhispererColors.accent)

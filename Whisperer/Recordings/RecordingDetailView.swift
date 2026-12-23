@@ -602,7 +602,7 @@ struct RecordingDetailView: View {
         VStack(spacing: 12) {
             Circle().fill(Color.red).frame(width: 10, height: 10)
             Text("Recording in progress").font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
-            Text("“\(document.title)” will open here with its transcript, overview and Ask AI as soon as it ends.")
+            Text("“\(document.title)” will open here with its transcript\(AskSession.isAvailable ? ", overview and Ask AI" : " and overview") as soon as it ends.")
                 .font(.system(size: 13)).foregroundColor(Color.white.opacity(0.5)).multilineTextAlignment(.center).frame(maxWidth: 360)
             Button("Open live window") { MeetingLiveWindowManager.shared.show(session: session) }
                 .buttonStyle(.plain).font(.system(size: 12, weight: .semibold)).foregroundColor(accent)

@@ -19,7 +19,18 @@ enum ProPitch {
         let detail: String
     }
 
-    static let rows: [Row] = [
+    /// Never promises what the market does not offer (no AI chat or cloud AI in mainland China).
+    static var rows: [Row] {
+        allRows.compactMap { row in
+            if row.id == "ownAI", !MarketPolicy.allows(.connectedCloudAI) { return nil }
+            if row.id == "notes", !MarketPolicy.allows(.askAIChat) {
+                return Row(id: row.id, icon: row.icon, color: row.color, title: "AI notes", detail: row.detail)
+            }
+            return row
+        }
+    }
+
+    private static let allRows: [Row] = [
         Row(id: "meetings", icon: "person.2.wave.2.fill", color: .cyan, title: "Meetings",
             detail: "Record calls with named speakers and automatic detection."),
         Row(id: "calendar", icon: "calendar", color: .pink, title: "Calendar sync",

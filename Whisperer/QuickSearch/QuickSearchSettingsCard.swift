@@ -58,7 +58,9 @@ struct QuickSearchSettingsCard: View {
                     Text(problem).font(.system(size: 12)).foregroundColor(.orange)
                 }
 
-                Text("Press it in any app to search your dictations, meetings and files, or to ask AI about your meetings. Inside Whisperer, ⌘K does the same.")
+                Text(AskSession.isAvailable
+                    ? "Press it in any app to search your dictations, meetings and files, or to ask AI about your meetings. Inside Whisperer, ⌘K does the same."
+                    : "Press it in any app to search your dictations, meetings and files. Inside Whisperer, ⌘K does the same.")
                     .font(.system(size: 12))
                     .foregroundColor(WhispererColors.secondaryText(colorScheme))
                     .lineSpacing(3)
