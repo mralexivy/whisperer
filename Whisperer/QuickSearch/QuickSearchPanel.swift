@@ -195,6 +195,9 @@ final class QuickSearchController: ObservableObject {
             showWorkspace(.recordings)
             if ProAccess.allows(.meetings) {
                 RecordingStarter.startMeeting(session: AppState.shared.activeMeetingSession ?? meetingSession)
+            } else {
+                // As "Meeting or call" does in the New menu: Apple's purchase sheet names the price.
+                Task { try? await StoreManager.shared.purchase() }
             }
         case .transcribeFile:
             RecordingsWorkspaceModel.shared.isImporting = true

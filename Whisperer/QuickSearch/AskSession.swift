@@ -61,7 +61,7 @@ final class AskSession: ObservableObject {
     private static let cloudBudget = 60_000
     /// What the built-in model is given, which answers from far less.
     private static let localBudget = 6_000
-    private static let consentKey = "quickSearch.askConsent"
+    nonisolated static let consentKey = "quickSearch.askConsent"
 
     struct Consent: Equatable {
         var provider: AIProviderID

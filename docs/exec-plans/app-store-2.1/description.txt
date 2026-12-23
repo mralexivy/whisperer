@@ -1,0 +1,34 @@
+Whisperer turns your voice into text on your Mac, completely offline. Hold Fn, speak, release, and paste with ⌘V. The same engine records your meetings and writes the notes. Nothing is uploaded unless you choose a cloud AI for your meeting notes.
+
+THE APP — $4.99, ONE TIME
+• Dictation in any app: hold a key, watch words appear as you speak, release, paste.
+• Whisper Large V3 Turbo runs on your Mac with Metal acceleration. Apple's on-device speech recognition drives the live preview.
+• More than 90 languages, with automatic detection.
+• File transcription: drop in MP3, WAV, M4A, MP4, MOV and more.
+• History you can search, with audio playback.
+• Quick Search: press ⌥⌘K in any app to find anything you dictated, recorded or transcribed.
+• A personal dictionary that learns your names, terms and jargon.
+• Fast Polish: punctuation, capitals, fillers removed and paragraphs, instantly and on your Mac.
+• Optional extra speech engines if you want them.
+
+PRO — $14.99, ONE TIME, IN-APP PURCHASE
+• Meetings: record your microphone and the other side of the call, with a live transcript and named speakers.
+• Meeting detection: Whisperer notices when a call starts and offers to record it.
+• Calendar sync with Google and Outlook: a reminder before each meeting, and Join & Record.
+• AI notes: an overview, decisions, action items and open questions for every meeting.
+• Ask AI: ask about one meeting or across all of them and get answers with their sources.
+• Your own AI: the model built into Whisperer, your ChatGPT plan, or your OpenAI, Anthropic or Gemini API key.
+• MCP server: a local server that lets Claude Desktop, Cursor, VS Code and other AI apps search your meetings.
+
+PRIVATE BY DESIGN
+• Audio never leaves your Mac. Transcripts stay on your Mac too. If you pick a cloud AI, the text needed to answer (one meeting, or the matching passages when you ask across meetings) goes straight to that provider, with your own account or key.
+• No account, no ads, no analytics, no subscription. Pay once.
+
+REQUIREMENTS
+• Apple Silicon Mac with macOS 26.2 or later.
+• Models download on first use (the default speech model is about 550 MB).
+
+PERMISSIONS
+• Microphone: to hear you.
+• System audio (Pro): to record the other side of a call, only when you start a meeting.
+• Calendar sign-in (Pro, optional): to read your events from Google or Outlook.

@@ -670,6 +670,88 @@ enum SettingsScrollTarget: String {
     case privacyShield
 }
 
+struct MenuBarFooter: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            // Workspace button - blue-purple gradient
+            Button(action: { HistoryWindowManager.shared.showWindowAndDismissMenu() }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "square.grid.2x2.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Workspace")
+                        .font(.system(size: 12, weight: .medium))
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(MBColors.accentGradient)
+                .cornerRadius(8)
+                .shadow(color: MBColors.accent.opacity(0.3), radius: 4, x: 0, y: 2)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).pointerOnHover()
+
+            Button(action: { QuickSearchController.shared.show() }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Search")
+                        .font(.system(size: 12, weight: .medium))
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.white.opacity(0.08))
+                .cornerRadius(8)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).pointerOnHover()
+            .help(QuickSearchController.shared.shortcut.isEnabled
+                  ? "Quick Search (\(QuickSearchController.shared.shortcut.displayString))" : "Quick Search")
+
+            Spacer()
+
+            // Quit button - prominent
+            Button(action: { NSApplication.shared.terminate(nil) }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "power")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Quit")
+                        .font(.system(size: 12, weight: .medium))
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    LinearGradient(
+                        colors: [Color.red.opacity(0.9), Color.red],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .cornerRadius(8)
+                .shadow(color: Color.red.opacity(0.3), radius: 4, x: 0, y: 2)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).pointerOnHover()
+            .keyboardShortcut("q")
+            .help("Quit Whisperer (⌘Q)")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(
+            MBColors.cardSurface
+                .overlay(
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundColor(MBColors.border),
+                    alignment: .top
+                )
+        )
+
+    }
+}
+
 struct MenuBarView: View {
     @ObservedObject var appState = AppState.shared
     @ObservedObject var permissionManager = PermissionManager.shared
@@ -941,94 +1023,7 @@ struct MenuBarView: View {
 
     // MARK: - Footer
 
-    private var footerView: some View {
-        HStack(spacing: 12) {
-            // Workspace button - blue-purple gradient
-            Button(action: { HistoryWindowManager.shared.showWindowAndDismissMenu() }) {
-                HStack(spacing: 6) {
-                    Image(systemName: "square.grid.2x2.fill")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text("Workspace")
-                        .font(.system(size: 12, weight: .medium))
-                }
-                .foregroundColor(.white)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(MBColors.accentGradient)
-                .cornerRadius(8)
-                .shadow(color: MBColors.accent.opacity(0.3), radius: 4, x: 0, y: 2)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain).pointerOnHover()
-
-            Button(action: { QuickSearchController.shared.show() }) {
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text("Search")
-                        .font(.system(size: 12, weight: .medium))
-                    if QuickSearchController.shared.shortcut.isEnabled {
-                        Text(QuickSearchController.shared.shortcut.displayString)
-                            .font(.system(size: 10))
-                            .foregroundColor(.white.opacity(0.7))
-                    }
-                }
-                .foregroundColor(.white)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Color.white.opacity(0.08))
-                .cornerRadius(8)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain).pointerOnHover()
-
-            Spacer()
-
-            // Quit button - prominent
-            Button(action: { NSApplication.shared.terminate(nil) }) {
-                HStack(spacing: 6) {
-                    Image(systemName: "power")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text("Quit")
-                        .font(.system(size: 12, weight: .medium))
-                    Text("⌘Q")
-                        .font(.system(size: 10))
-                        .foregroundColor(.white.opacity(0.7))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.white.opacity(0.15))
-                        .cornerRadius(4)
-                }
-                .foregroundColor(.white)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(
-                    LinearGradient(
-                        colors: [Color.red.opacity(0.9), Color.red],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .cornerRadius(8)
-                .shadow(color: Color.red.opacity(0.3), radius: 4, x: 0, y: 2)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain).pointerOnHover()
-            .keyboardShortcut("q")
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(
-            MBColors.cardSurface
-                .overlay(
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundColor(MBColors.border),
-                    alignment: .top
-                )
-        )
-
-    }
+    private var footerView: some View { MenuBarFooter() }
 
 }
 

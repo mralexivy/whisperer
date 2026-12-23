@@ -14,6 +14,9 @@ nonisolated enum AskScope: String, CaseIterable, Codable, Sendable, Identifiable
 
     var id: String { rawValue }
 
+    /// What leaves the Mac when a cloud provider answers, named on the consent card.
+    var passageKind: String { self == .everything ? "meeting and dictation" : "meeting" }
+
     var title: String {
         switch self {
         case .allMeetings: return "All meetings"

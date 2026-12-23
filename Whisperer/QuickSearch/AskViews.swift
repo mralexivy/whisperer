@@ -67,6 +67,7 @@ struct AskConversationView: View {
 
     private var suggestions: some View {
         VStack(alignment: .leading, spacing: 8) {
+            ProUpsellCard(feature: .ai)
             Text("Ask anything your meetings can answer.")
                 .font(.system(size: 14, weight: .semibold)).foregroundColor(.white)
             ForEach(["What did we decide recently?", "What are my open action items?", "What questions are still open?"], id: \.self) { text in
@@ -137,9 +138,9 @@ struct AskConversationView: View {
 
     private func consentCard(_ consent: AskSession.Consent) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Send meeting passages to \(consent.provider.recipient)?")
+            Text("Send \(session.scope.passageKind) passages to \(consent.provider.recipient)?")
                 .font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
-            Text("To answer this, Whisperer sends your question and the matching passages (about \(consent.passages) from \(consent.recordings) recordings) to \(consent.provider.recipient) through \(consent.provider.displayName). Audio is never sent. You are asked once per provider.")
+            Text("To answer this, Whisperer sends your question and the matching \(session.scope.passageKind) passages (about \(consent.passages) from \(consent.recordings) recordings) to \(consent.provider.recipient) through \(consent.provider.displayName). Audio is never sent. You are asked once per provider.")
                 .font(.system(size: 13)).lineSpacing(3).foregroundColor(.white.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {

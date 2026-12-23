@@ -1,56 +1,34 @@
-# Reviewer Notes Template
+# Reviewer Notes Template (regular edition)
 
-Fill in `{VERSION}` with current version. Must be under 4000 characters.
+Must be under 4000 characters. Update the NEW IN section each release and re-check every claim against the code.
+The last submitted text is in `docs/exec-plans/app-store-*/review-notes.txt`.
 
 ```
-Thank you for your feedback. v{VERSION} addresses both Guideline 2.4.5 and Guideline 5.1.1(iv).
+Whisperer is an offline voice-to-text and meeting-notes app for macOS. The base app ($4.99) is dictation, file transcription, search, history and a dictionary. Meetings and AI notes are a one-time in-app purchase (Pro, $14.99).
 
-WHAT IS WHISPERER:
-An offline voice-to-text productivity tool for macOS. It provides the same "dictate anywhere you can type" capability as Apple's built-in Dictation, but runs a local Whisper AI model for 100% offline, private transcription. No data ever leaves the Mac. Built for developers and knowledge workers who want fast voice input without cloud dependencies.
+NEW IN 2.1
+- Quick Search: Option+Command+K (changeable in Settings) opens a panel that searches the user's own recordings. The shortcut uses Carbon RegisterEventHotKey; no keystrokes are monitored.
+- Ask AI across meetings (Pro): in Quick Search or Workspace > Ask.
+- Meetings: speaker talk time, merging speakers, and an option to record without opening the meeting window.
 
-GUIDELINE 2.4.5 — COMPLETE ACCESSIBILITY REMOVAL:
-All Accessibility code has been completely removed from this build. This is not a behavioral change or an opt-in toggle — the code does not exist in this version.
+COMPLIANCE (2.4.5). No Accessibility API, CGEventTap, IOHIDManager, keystroke monitoring or synthetic key events. Text is copied to the clipboard and pasted by the user with Cmd+V. The Fn key is read as modifier state only (flagsChanged). No Accessibility or Input Monitoring permission is requested.
 
-The app has been rebuilt with a clipboard-only architecture:
-• Zero AXIsProcessTrusted references
-• Zero AXUIElement API calls
-• Zero CGEvent.post calls
-• Zero CGEventTap/CGEventTapCreate
-• Zero IOHIDManager/IOKit HID
-• Zero references to "auto-paste", "assistive", or Accessibility
-• No Input Monitoring permission
-• No Accessibility permission request — never prompted, never referenced
-• NSAppleEventsUsageDescription removed from Info.plist
+HOW TO TEST
+1. Finish onboarding (microphone permission, then press the Download button on the last page; nothing downloads until you do).
+2. Hold Fn, speak, release, then Cmd+V. Press Option+Command+K to search.
+3. Pro: Workspace > "+" > "Meeting or call" shows "Part of Pro". Buy "Whisperer Pro" (com.ivy.whisperer.pro) with the sandbox account; Meetings, Calendar, LLM, Ask and MCP unlock. "Restore Purchases" is on the upgrade card.
 
-How text delivery works:
-Transcribed text is copied to NSPasteboard. User pastes with ⌘V. No synthetic keystrokes, no AX element interaction, no Accessibility permission involved. One mode only — clipboard.
+PERMISSIONS AND ENTITLEMENTS
+- device.audio-input: microphone for dictation and meetings. System audio (Pro, Core Audio process tap): the other side of a call, only after the user starts a meeting.
+- files.user-selected.read-write: import and export through open/save panels.
+- network.client: model downloads (Hugging Face), optional calendar sign-in (Google, Microsoft) and optional AI providers.
+- network.server: listens on 127.0.0.1 only, in two places. (1) The optional local MCP server (Pro), OFF by default, bearer token required, so AI apps on the same Mac can read the user's own meetings. (2) The one-shot OAuth redirect listener of "Sign in with ChatGPT". Neither opens a port to the network.
+- The camera is not captured or requested.
 
-GUIDELINE 5.1.1(iv) — PERMISSION LANGUAGE FIXED:
-• "Grant Microphone Access" button → "Continue"
-• "Set Up Later" skip button → "Continue" (user always proceeds to system dialog)
-• "Grant Permissions" button → "Open Permissions"
-• Descriptive text is informational only, not directive
-No directive language or skip/exit buttons remain.
+OPTIONAL CLOUD AI (Pro). By default notes and answers come from a model on the Mac (Qwen, or Apple's on-device model where available). The user may instead connect their own ChatGPT account or OpenAI, Anthropic or Gemini API key (Keychain). Text then goes directly from the Mac to that provider; audio is never sent and there is no developer server. For one meeting: that meeting's transcript and the question. For Ask across meetings: the question and matching passages from meeting transcripts and notes, and from dictations only if the user includes them in the search. A consent screen naming the provider is shown before anything is sent.
 
-SHORTCUT DETECTION (no keystroke monitoring):
-• Fn key: NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) — modifier state only. Detects Fn press/release via keyCode 63. No typed characters observed.
-• Custom shortcuts: Carbon RegisterEventHotKey — standard macOS hotkey API. No Input Monitoring needed.
+DOWNLOADS (4.2.3). Every model download starts from a button that names its size. Nothing is fetched at launch.
 
-DOES NOT: create event taps • use IOKit HID • monitor keystrokes • read/write AX elements • request Accessibility • log or transmit input • require Input Monitoring • use ChatGPT/OpenAI cloud
-
-HOW TO TEST:
-Launch → onboarding → microphone permission (button says "Continue") → last page: press "Download <size>" (nothing downloads until you do) → menu bar icon → hold Fn → speak → release → text copied to clipboard → ⌘V to paste in any app.
-DOWNLOADS (Guideline 4.2.3): every model download starts from a button that names its size: onboarding "Download <size>", the Models list, the meeting screen "Download about 3.4 GB", the Smart Polish card "Download 138 MB". Nothing is fetched at launch.
-Tip: Set Globe key to "Do Nothing" in System Settings → Keyboard → Modifier Keys.
-
-NO SIGN-IN REQUIRED — uncheck "Sign-in required."
-PRIVACY: 100% offline. No data transmitted. No accounts. No analytics.
-EXPORT: HTTPS only (exempt). No proprietary encryption.
-CHINA (Guideline 5): No ChatGPT/OpenAI cloud. whisper.cpp runs on-device. No network needed for transcription.
-IAP: com.ivy.whisperer.pro (Non-Consumable, $14.99; the app is $4.99)
-ENTITLEMENTS (state each one; Apple's automated review rejects an entitlement it cannot match to a feature):
-- com.apple.security.network.client: model downloads, optional calendar and AI sign-in.
-- com.apple.security.network.server: loopback only (127.0.0.1). (1) The optional local MCP server, OFF by default, bearer token required. (2) The one-shot OAuth redirect listener of the ChatGPT sign-in. Neither opens a port to the network.
-- com.apple.security.device.audio-input: microphone for dictation and meetings.
-- com.apple.security.files.user-selected.read-write: file import and export through open/save panels.
+No account required. No analytics, ads or subscription. Privacy: https://whispererapp.com/privacy
+Export compliance: HTTPS only (exempt).
 ```

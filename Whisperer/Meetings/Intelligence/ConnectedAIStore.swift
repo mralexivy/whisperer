@@ -94,6 +94,8 @@ final class ConnectedAIStore: ObservableObject {
 
     func revokeConsent(_ id: AIProviderID) {
         consented.remove(id)
+        let ask = defaults.stringArray(forKey: AskSession.consentKey) ?? []
+        defaults.set(ask.filter { $0 != id.rawValue }, forKey: AskSession.consentKey)
         defaults.set(consented.map(\.rawValue).sorted(), forKey: Key.consent)
         if selectedProvider == id { selectedProvider = nil }
     }

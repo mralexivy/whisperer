@@ -1,0 +1,9 @@
+Find anything you said, from anywhere.
+
+• Quick Search: press ⌥⌘K in any app to search your dictations, meetings and files. Change the shortcut in Settings.
+• Ask AI across meetings (Pro): ask a question and get an answer with the sources it came from. Conversations are kept in Workspace > Ask.
+• Meetings (Pro): see how long each speaker talked, merge two speakers into one, and names now appear on every card.
+• Meetings (Pro): record quietly. The live window is optional, the bottom bar can be hidden, and the menu bar icon shows that you are recording.
+• MCP (Pro): AI apps can read a meeting's overview and transcript.
+• Workspace: collapse the sidebar to a slim rail, and line breaks now work in meeting notes.
+• Fixes: a steadier recording clock and tidier spacing in the menu.

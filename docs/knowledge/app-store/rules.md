@@ -31,3 +31,9 @@
   UI (the API does not expose it), the base storefront and the scheduled `automaticPrices`; the answer for Whisperer on 2026-11-18 was
   "App Store software, nothing to change" (see `knowledge.md`). Re-audit when a subscription or Whisperer Cloud is added.
 
+
+12. **A feature that sends more data needs the privacy text, consent card, listing and notes changed in the same release.**
+    Ask across meetings (2.1) sends passages from many meetings, optionally dictations, while every public text still
+    said "that meeting's transcript". Grep the old sentence in the app, `../whisperer-landing` privacy/terms and the listing.
+13. **Every fixed-width row gets a fits-inside test.** The 2.1 popover footer was 413 pt in a 360 pt popover
+    (`MenuBarFooterTests`) after one button was added.
