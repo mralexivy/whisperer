@@ -82,11 +82,14 @@ struct RecordingsWorkspaceView: View {
             }
             model.selectFirstIfNeeded()
             detail.select(model.selectedID)
+            revealPending()
         }
         .onChange(of: model.selectedID) { _, id in if fixture == nil { detail.select(id) } }
+        .onChange(of: model.pendingReveal) { _, _ in revealPending() }
         .onChange(of: model.items.count) { _, _ in if fixture == nil { model.selectFirstIfNeeded() } }
         .onChange(of: detail.document) { _, document in
             playback.select(document)
+            revealPending()
             if let document, !RecordingSidebarPolicy.tabs(for: document.kind).contains(sidebarTab) {
                 sidebarTab = RecordingSidebarPolicy.defaultTab(for: document.kind)
             }
@@ -131,6 +134,20 @@ struct RecordingsWorkspaceView: View {
     }
 
     // MARK: Citations
+
+    /// Shows the passage Quick Search matched, once the recording it belongs to is the one on screen.
+    private func revealPending() {
+        guard fixture == nil, let pending = model.pendingReveal, let document = detail.document,
+              document.id == pending.id else { return }
+        model.pendingReveal = nil
+        let paragraph = pending.time.flatMap { document.paragraph(forCitationKey: $0) }
+            ?? document.paragraphs.first { paragraph in pending.terms.contains { RecordingSnippet.contains(paragraph.text, $0) } }
+        guard let paragraph else { return }
+        detail.showOriginal = false
+        detailTab = .transcript
+        // The reader lays out and the audio opens after the document arrives.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { playback.open(citation: paragraph) }
+    }
 
     /// A cited passage: open the transcript, reveal and highlight the paragraph, and seek when it has a time.
     private func openCitation(_ chunk: RAGChunk) {

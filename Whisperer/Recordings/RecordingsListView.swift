@@ -70,7 +70,6 @@ struct RecordingsListView: View {
         .padding(.horizontal, 11).frame(height: 34)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WhispererColors.cardBackground(.dark)))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(searchFocused ? WhispererColors.accent.opacity(0.6) : Color.white.opacity(0.07), lineWidth: 1))
-        .background(Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).opacity(0))
         .uiTestFrame("recordings.search")
     }
 

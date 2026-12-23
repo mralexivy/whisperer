@@ -1024,3 +1024,20 @@ See `docs/exec-plans/cloud-sync-implementation.md` and `docs/knowledge/cloud/kno
 ## Deep Reference
 
 For whisper.cpp C interop details (context lifecycle, threading, C string lifetime, streaming pipeline, shutdown sequence), see [docs/references/whisper-cpp-integration.md](docs/references/whisper-cpp-integration.md).
+
+## Quick Search and Ask (`Whisperer/QuickSearch/`)
+
+A system-wide panel (default ⌥⌘K, set in Settings → Quick Search; ⌘K inside the Workspace) that searches both
+stores and asks AI across meetings.
+
+- `QuickSearchHotKey` is its own Carbon registration (hotkey id 10), independent of `GlobalKeyListener`, so it works
+  with system-wide dictation off. `QuickSearchShortcutCheck` refuses macOS and Whisperer combinations.
+- `QuickSearchPanel` is a non-activating key panel: the user's app stays frontmost and can be pasted into (the App
+  Store build copies instead). Keys are read in `sendEvent`, never through a monitor, and left alone while an input
+  method is composing.
+- `QuickSearchIndex` requires every query word somewhere in a recording.
+- `AskRetriever` picks BM25-scored passages (summaries when a question matches no words); `AskSession` is shared by
+  the panel and Workspace → Ask and saves threads to `Application Support/Whisperer/Ask/threads.json`.
+- A provider that leaves the Mac needs a second, separate permission (`quickSearch.askConsent`), because passages
+  from several meetings are a wider use than one meeting's notes. Such providers also expand the question into
+  related words first, since retrieval is by words, not meaning.

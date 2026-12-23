@@ -89,6 +89,8 @@ enum TimeFormatSetting: String, CaseIterable {
 enum HistorySidebarItem: String, CaseIterable, Identifiable {
     /// Dictation, meetings and imported files in one list and one reader.
     case recordings = "Recordings"
+    /// Questions across meetings.
+    case ask = "Ask"
     case calendar = "Calendar"
     case dictionary = "Dictionary"
     case aiModes = "AI Modes"
@@ -105,6 +107,7 @@ enum HistorySidebarItem: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .recordings: return "waveform.and.mic"
+        case .ask: return "sparkle.magnifyingglass"
         case .calendar: return "calendar"
         case .statistics: return "chart.xyaxis.line"
         case .dictionary: return "book.closed"
@@ -121,6 +124,7 @@ enum HistorySidebarItem: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .recordings: return WhispererColors.accentBlue
+        case .ask: return WhispererColors.accentPurple
         case .calendar: return Color(hex: "F97316")  // orange — the calendar/reminder colour everywhere
         case .statistics: return .cyan
         case .dictionary: return .red
@@ -137,13 +141,15 @@ enum HistorySidebarItem: String, CaseIterable, Identifiable {
     /// Items shown in the sidebar
     static var visibleItems: [HistorySidebarItem] {
         #if !APP_STORE
-        var items: [HistorySidebarItem] = [.recordings, .calendar, .dictionary, .aiModes, .llm, .statistics, .mcp, .setup, .feedback, .settings]
+        var items: [HistorySidebarItem] = [.recordings, .ask, .calendar, .dictionary, .aiModes, .llm, .statistics, .mcp, .setup, .feedback, .settings]
         if MarketPolicy.allows(.commandMode) { items.insert(.commandMode, at: items.count - 3) } // Before setup
         #else
-        let items: [HistorySidebarItem] = [.recordings, .calendar, .dictionary, .aiModes, .llm, .statistics, .mcp, .setup, .settings]
+        let items: [HistorySidebarItem] = [.recordings, .ask, .calendar, .dictionary, .aiModes, .llm, .statistics, .mcp, .setup, .settings]
         #endif
-        // The China edition has no free-form AI rewrite modes.
-        return MarketPolicy.allows(.aiDictationModes) ? items : items.filter { $0 != .aiModes }
+        // The China edition has no free-form AI rewrite modes and no AI chat.
+        return items.filter {
+            ($0 != .aiModes || MarketPolicy.allows(.aiDictationModes)) && ($0 != .ask || MarketPolicy.allows(.askAIChat))
+        }
     }
 }
 
@@ -182,6 +188,8 @@ struct HistoryWindowView: View {
                 switch selectedSidebarItem {
                 case .recordings:
                     RecordingsWorkspaceView()
+                case .ask:
+                    AskPageView()
                 case .calendar:
                     CalendarPageView(colorScheme: colorScheme)
                 case .statistics:
@@ -220,6 +228,13 @@ struct HistoryWindowView: View {
         .onChange(of: isSidebarCollapsed) { _, _ in announceMinWidth() }
         // ⌘\ collapses to icons and back.
         .background(Button("") { toggleSidebar() }.keyboardShortcut("\\", modifiers: .command).opacity(0).accessibilityHidden(true))
+        // ⌘K searches from anywhere in the Workspace.
+        .background(Button("") { QuickSearchController.shared.show() }.keyboardShortcut("k", modifiers: .command).opacity(0).accessibilityHidden(true))
+        .onReceive(WorkspaceRouter.shared.$requested) { item in
+            guard let item else { return }
+            selectedSidebarItem = item
+            WorkspaceRouter.shared.requested = nil
+        }
         .onReceive(NotificationCenter.default.publisher(for: .switchToDictionaryTab)) { notification in
             withAnimation(.spring(response: 0.3)) {
                 selectedSidebarItem = .dictionary
@@ -303,6 +318,7 @@ struct HistorySettingsView: View {
 
                 // Settings content
                 VStack(alignment: .leading, spacing: 28) {
+                    QuickSearchSettingsCard(colorScheme: colorScheme)
                     displaySection
                     islandSection
                     overlaySection
@@ -1549,6 +1565,7 @@ struct HistorySettingsView: View {
     private func deleteAllHistory() {
         Task {
             try? await HistoryManager.shared.deleteAllTranscriptions()
+            AskSession.shared.deleteAll()
         }
     }
 }

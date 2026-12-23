@@ -38,6 +38,13 @@ final class RecordingsWorkspaceModel: ObservableObject {
     @Published var searchText = "" { didSet { searchChanged() } }
     @Published private(set) var items: [RecordingListItem] = []
     @Published var selectedID: RecordingID?
+    /// A passage Quick Search asked to show once its recording is loaded.
+    struct PendingReveal: Equatable {
+        var id: RecordingID
+        var time: Double?
+        var terms: [String]
+    }
+    @Published var pendingReveal: PendingReveal?
     /// The import flow is showing in the main area instead of a recording.
     @Published var isImporting = false
     /// Hides the list so the reader (and the sidebar, if it fits) has the window.
@@ -135,6 +142,7 @@ final class RecordingsWorkspaceModel: ObservableObject {
     func delete(_ id: RecordingID) async {
         // Move first: the store emits as soon as the row is gone, and the list would fall back to its first row.
         if selectedID == id { selectedID = neighbourOf(id) }
+        AskSession.shared.forget(recording: id.uuid)
         switch id.store {
         case .transcription:
             if let record = history.record(id: id.uuid) { try? await history.deleteTranscription(record) }

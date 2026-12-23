@@ -64,6 +64,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Logger.info("Application launched", subsystem: .app)
         // Which market this is (China edition, App Store storefront, or system region) decides which features exist.
         MarketMonitor.shared.start()
+        QuickSearchController.shared.start()
         // Whisperer Cloud (App Store build, once live): the transaction listener must run from launch.
         if CloudFeature.isAvailable {
             CloudSubscriptionStore.shared.start()
@@ -956,6 +957,27 @@ struct MenuBarView: View {
                 .background(MBColors.accentGradient)
                 .cornerRadius(8)
                 .shadow(color: MBColors.accent.opacity(0.3), radius: 4, x: 0, y: 2)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).pointerOnHover()
+
+            Button(action: { QuickSearchController.shared.show() }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Search")
+                        .font(.system(size: 12, weight: .medium))
+                    if QuickSearchController.shared.shortcut.isEnabled {
+                        Text(QuickSearchController.shared.shortcut.displayString)
+                            .font(.system(size: 10))
+                            .foregroundColor(.white.opacity(0.7))
+                    }
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.white.opacity(0.08))
+                .cornerRadius(8)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain).pointerOnHover()

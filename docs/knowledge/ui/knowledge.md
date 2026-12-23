@@ -317,3 +317,8 @@ it across launches would have to be per-display anyway. Drag/resize still holds 
   sample the pixels of an old and a new render when someone says "the colors changed".
 - **A selection must be moved before the row is deleted.** The store emits as soon as the row is gone and the list falls back to its
   first row, so setting the neighbour afterwards loses the race.
+
+## Spotlight-style panel (Quick Search, 2026-12-23)
+- A `.nonactivatingPanel` that returns true from `canBecomeKey` takes typing while the user's app stays frontmost.
+  The app is not active, so its Edit menu never fires: forward ⌘C/V/X/A to the first responder in `sendEvent`.
+- Read arrows/Return/Escape in the panel's `sendEvent`, and skip them while `NSTextView.hasMarkedText()`.
