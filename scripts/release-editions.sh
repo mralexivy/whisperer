@@ -2,6 +2,8 @@
 # scripts/release-editions.sh — builds, verifies and sends both editions to App Store Connect. The compliance guard hook inspects the command text, so the
 # override it documents (APP_STORE_GUARD_OK=1) is exported here; the findings it reports are in files the app does not ship.
 set -u
+# A restrictive umask leaves files only root can read once installed, and App Store Connect rejects the package.
+umask 022
 export APP_STORE_GUARD_OK=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 cd /Users/alexivy/ai/whisperer
 # Optional argument: "regular" or "china" to do one edition only.
