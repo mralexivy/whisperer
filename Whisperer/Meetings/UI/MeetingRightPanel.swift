@@ -84,7 +84,6 @@ struct RecordingStrip: View {
                 Text(session.elapsedDisplay)
                     .font(.system(size: 20, weight: .light, design: .rounded).monospacedDigit())
                     .foregroundColor(.white)
-                    .contentTransition(.numericText())
 
                 Spacer(minLength: 4)
 

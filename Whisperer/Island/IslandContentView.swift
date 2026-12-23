@@ -58,6 +58,9 @@ struct IslandContentView: View {
     /// Live centre of each launcher glyph, republished on every layout pass.
     @State private var launcherAnchors: [String: CGFloat] = [:]
 
+    /// The clock reduced to its digit layout ("0:00", "00:00"): the recording bar widens only when that changes.
+    @State private var clockShape = "0:00"
+
     private var vm: IslandViewModel        { coordinator.currentViewModel }
     private var screen: ScreenDescription  { coordinator.currentScreen }
     private var level: IslandLevelBridge   { coordinator.levelBridge }
@@ -110,7 +113,8 @@ struct IslandContentView: View {
             isHovering: isHovering,
             gestureProgress: coordinator.gestureProgress,
             placement: placement,
-            revealPhase: revealPhase
+            revealPhase: revealPhase,
+            clockText: clockShape
         )
     }
 
@@ -231,6 +235,9 @@ struct IslandContentView: View {
 
     var body: some View {
         rootBodyView
+            .onReceive(clock.$displayText.map { String($0.map { $0.isNumber ? "0" : $0 }) }.removeDuplicates()) {
+                clockShape = $0
+            }
             .onAppear {
                 // A local, so the `[weak coordinator]` captures below are not undercut by an
                 // implicit strong capture of the view's property in this closure.

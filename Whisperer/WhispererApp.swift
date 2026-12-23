@@ -701,7 +701,7 @@ struct MenuBarView: View {
             // Footer
             footerView
         }
-        .frame(width: 360, height: 580)
+        .frame(width: MeetingRecordingStrip.popoverWidth, height: 580)
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .background(MBColors.background)
         .background(MenuBarWindowConfigurator())

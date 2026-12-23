@@ -82,7 +82,7 @@ struct IslandGeometryProvider {
         // Peek capsule — a real floating pill, not an edge slab. Carries dot + level + timer +
         // pause/resume. The resting state of a recording, so it is kept as small as it can be
         // while every element stays legible and the button keeps a usable target.
-        static let peekWidth:           CGFloat = 156
+        static let peekWidth:           CGFloat = IslandNubMetrics.width(clockText: "0:00")
         static let peekHeight:          CGFloat = 28
         static let peekRadius:          CGFloat = 14    // height / 2 → true capsule
 

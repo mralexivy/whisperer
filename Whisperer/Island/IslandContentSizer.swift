@@ -121,7 +121,8 @@ nonisolated struct IslandContentSizer {
         isHovering: Bool,
         gestureProgress: CGFloat,
         placement: IslandPlacement = .bottomCenter,
-        revealPhase: IslandRevealPhase = .revealed
+        revealPhase: IslandRevealPhase = .revealed,
+        clockText: String = "0:00"
     ) -> CGSize {
         // Hidden presentation always zero. This is the Island standing down entirely
         // (meeting window up, dictation HUD up, onboarding) — distinct from the idle
@@ -139,9 +140,11 @@ nonisolated struct IslandContentSizer {
 
         // --- Peek tier ---
         if presentation == .peek {
-            let hoverExtra:   CGFloat = isHovering ? peekHoverLift : 0
+            // The recording bar holds still under the pointer; only the idle nub swells.
+            let hoverExtra:   CGFloat = isHovering && isIdle ? peekHoverLift : 0
             let stretchExtra: CGFloat = max(gestureProgress * 0.5, 0)
-            let baseLong = isIdle ? idlePeekWidth : GC.peekWidth
+            let recordingLong = placement.isVertical ? GC.peekWidth : IslandNubMetrics.width(clockText: clockText)
+            let baseLong = isIdle ? idlePeekWidth : recordingLong
             let baseThick = isIdle ? idlePeekHeight : GC.peekHeight
             let maxLong = placement.isVertical
                 ? screen.frame.height - GC.minHClearance * 2

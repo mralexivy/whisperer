@@ -227,9 +227,23 @@ Rows use `ModelRow`, onboarding and the meeting prep view read the same record. 
 
 ## Recording bar (Island nub)
 
-- **Keep the trailing control a visible margin from the bar's edge (≥ 8 pt).** The recording bar's
-  row (`IslandLayout.recordingNubBody`) ends in `nubControls`, whose last item is the small hide X.
-  With `.padding(.trailing, 3)` the X read as touching the border (user report 2026-12-10); it is
-  now 8. When adding or removing a button at the end of that row, check the trailing gap on a
-  screenshot, not just the code. The bar's width is fixed, so extra padding squeezes the controls
-  rather than widening the bar: adjust the width in the same change if it gets cramped.
+- **The bar's width is derived from its row (`IslandNubMetrics`), never typed in.** A fixed 156 pt
+  was narrower than the ~170 pt row, so both edge gaps were silently eaten (user reports
+  2026-12-10 and 2026-12-23; adding trailing padding the first time only moved the overflow).
+  Both edges show 12 pt. `IslandRecordingBarTests` measures that in rendered pixels: change the
+  row through the metrics and run it, then look at the pictures
+  (`TEST_RUNNER_ISLAND_SNAPSHOT=<dir>`).
+
+## A ticking clock swaps its digits in place
+
+No `.contentTransition(.numericText())` and no value animation on text that changes every second:
+each tick blurs and rolls the digits, which reads as flicker (user report, repeated, 2026-12-23).
+Use monospaced digits and reserve the width by digit count.
+
+## A row too wide for its container loses its side padding
+
+SwiftUI centres an oversized row and clips both margins, so `.padding(.horizontal, 16)` in the
+source says nothing about what is on screen. It happened in the recording bar and again in the
+popover's recording strip (2026-12-23). For a row in a fixed-width surface, test two things:
+its ideal width fits, and the inset measured in rendered pixels is the intended one
+(`MeetingRecordingStripTests`, `IslandRecordingBarTests`).

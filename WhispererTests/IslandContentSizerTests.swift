@@ -79,7 +79,7 @@ final class IslandContentSizerTests: XCTestCase {
         XCTAssertEqual(size.height, IslandGeometryProvider.C.peekHeight, accuracy: 0.5)
     }
 
-    func testPeekHoverSwellsWidth() {
+    func testRecordingBarHoldsStillUnderThePointer() {
         let screen = standardScreen()
         let rest = IslandContentSizer.targetSize(
             capture: .recording, presentation: .peek, screen: screen,
@@ -87,10 +87,7 @@ final class IslandContentSizerTests: XCTestCase {
         let hovered = IslandContentSizer.targetSize(
             capture: .recording, presentation: .peek, screen: screen,
             isHovering: true, gestureProgress: 0)
-        XCTAssertGreaterThan(hovered.width, rest.width,
-                             "Hover must immediately swell the nub before the dwell fires")
-        // Height must NOT change on hover.
-        XCTAssertEqual(hovered.height, rest.height, accuracy: 0.01)
+        XCTAssertEqual(hovered, rest)
     }
 
     func testPeekScrollGestureStretchesWidth() {

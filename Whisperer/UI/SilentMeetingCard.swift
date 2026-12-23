@@ -76,7 +76,6 @@ struct SilentMeetingCard: View {
                 Text("Started by mistake? Discarding in \(Self.clock(secondsLeft))")
                     .font(.system(size: 11, weight: .medium).monospacedDigit())
                     .foregroundColor(urgent ? Self.warn.opacity(0.9) : .white.opacity(0.5))
-                    .contentTransition(.numericText(countsDown: true))
 
                 // Drains over the countdown; a sound refills it.
                 GeometryReader { geo in

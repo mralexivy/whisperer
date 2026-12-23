@@ -149,89 +149,19 @@ struct IslandLayout: View {
 
     private var peekBody: some View { recordingNubBody }
 
-    /// The recording bar — one fixed element, never grown by hover: a dot that breathes with
-    /// the voice, the clock, and the three things a recording needs from here: pause/resume,
-    /// stop, and open the meeting.
     private var recordingNubBody: some View {
-        Group {
-            if isVertical {
-                VStack(spacing: 6) {
-                    LiveRecordingDot(level: levelBridge.peekLevel, capture: vm.capture, isMuted: vm.isMicMuted)
-                    Spacer(minLength: 0)
-                    nubControls
-                }
-                .padding(.vertical, 7)
-            } else {
-                HStack(spacing: 6) {
-                    LiveRecordingDot(level: levelBridge.peekLevel, capture: vm.capture, isMuted: vm.isMicMuted)
-                        .padding(.leading, 2)
-                    Group {
-                        if vm.capture == .finalizing {
-                            Text("Saving\u{2026}")
-                        } else {
-                            Text(clock.displayText)
-                                .contentTransition(.numericText())
-                                .animation(.smooth(duration: 0.3), value: clock.displayText)
-                        }
-                    }
-                    .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
-                    .foregroundColor(IC.primary.opacity(vm.isPaused ? 0.5 : 0.85))
-                    .lineLimit(1)
-                    .fixedSize()
-                    Spacer(minLength: 2)
-                    nubControls
-                }
-                .padding(.leading, 10)
-                .padding(.trailing, 8)
-                .environment(\.layoutDirection, .leftToRight)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: vm.isPaused)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: vm.capture)
-    }
-
-    /// Pause/resume, stop, open — on the bar, so nothing has to be revealed to reach them.
-    @ViewBuilder
-    private var nubControls: some View {
-        let live = vm.capture == .recording || vm.capture == .paused
-        let stack = Group {
-          if live {
-            IslandHoverButton(icon: vm.isPaused ? "play.fill" : "pause.fill", diameter: 22,
-                              iconColor: vm.isPaused ? IC.attention : IC.primary.opacity(0.85),
-                              tinted: vm.isPaused) {
-                coordinator.send(.pauseResumeRequested(sessionID: vm.sessionID))
-            }
-            .help(vm.isPaused ? "Resume recording" : "Pause recording")
-            .accessibilityLabel(vm.isPaused ? "Resume recording" : "Pause recording")
-
-            IslandHoverButton(icon: "stop.fill", diameter: 22, iconColor: Color(red: 1, green: 0.36, blue: 0.36)) {
-                coordinator.send(.stopRequested(sessionID: vm.sessionID))
-            }
-            .help("Stop and save the meeting")
-            .accessibilityLabel("Stop recording")
-          }
-
-            IslandHoverButton(icon: "arrow.up.forward.app", diameter: 22, iconColor: IC.primary.opacity(0.75)) {
-                coordinator.send(.openWindowRequested)
-            }
-            .help("Open the meeting")
-            .accessibilityLabel("Open the meeting")
-
-            // Only for a live recording: closing the bar must never hide a status the user still has to read.
-            if live {
-                IslandHoverButton(icon: "xmark", diameter: 18, iconColor: IC.primary.opacity(0.45)) {
-                    coordinator.send(.hideIndicatorRequested)
-                }
-                .help("Hide this bar. Recording continues, and the menu bar icon shows it.")
-                .accessibilityLabel("Hide the recording bar")
-            }
-        }
-        if isVertical {
-            VStack(spacing: 2) { stack }
-        } else {
-            HStack(spacing: 1) { stack }
-        }
+        IslandRecordingBar(
+            clockText: clock.displayText,
+            capture: vm.capture,
+            isPaused: vm.isPaused,
+            isMuted: vm.isMicMuted,
+            level: levelBridge.peekLevel,
+            isVertical: isVertical,
+            onPauseResume: { coordinator.send(.pauseResumeRequested(sessionID: vm.sessionID)) },
+            onStop: { coordinator.send(.stopRequested(sessionID: vm.sessionID)) },
+            onOpen: { coordinator.send(.openWindowRequested) },
+            onHide: { coordinator.send(.hideIndicatorRequested) }
+        )
     }
 
     // MARK: - Compact body (state-branching)
@@ -410,8 +340,7 @@ struct IslandLayout: View {
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: 40, alignment: .trailing)
-                    .contentTransition(.numericText())
-                    .animation(.smooth(duration: 0.3), value: clock.displayText)
+                    .contentTransition(.identity)
 
                 IslandHoverButton(
                     icon: isPaused ? "play.fill" : "pause.fill",
@@ -449,7 +378,7 @@ struct IslandLayout: View {
                 .foregroundColor(IC.primary)
                 .lineLimit(1)
                 .fixedSize()
-                .contentTransition(.numericText())
+                .contentTransition(.identity)
                 .rotationEffect(.degrees(-90))
 
             IslandHoverButton(
@@ -589,6 +518,134 @@ struct IslandLayout: View {
                 coordinator.send(.openWindowRequested)
             }
             .help("Open the meeting window")
+        }
+    }
+}
+
+// MARK: - Recording bar
+
+/// Horizontal measurements of the recording bar. The bar's width is derived from these, never
+/// typed in by hand: a fixed width narrower than its row silently eats the edge padding.
+nonisolated enum IslandNubMetrics {
+    /// Leading edge to the dot's 18 pt slot: the 8 pt dot sits 5 pt inside it, so 12 pt visible.
+    static let leadingInset: CGFloat = 7
+    /// Trailing edge to the close button: its glyph sits about 4.5 pt inside, so 12 pt visible.
+    static let trailingInset: CGFloat = 7.5
+    static let dotSlot: CGFloat = 18
+    static let dotToClock: CGFloat = 4
+    static let clockToControls: CGFloat = 8
+    static let controlDiameter: CGFloat = 22
+    static let closeDiameter: CGFloat = 18
+    static let controlSpacing: CGFloat = 1
+    static let clockFontSize: CGFloat = 11
+
+    /// Pause, stop, open, close.
+    static let controlsWidth = controlDiameter * 3 + closeDiameter + controlSpacing * 3
+
+    /// Depends only on how many digits the clock has, so the bar holds still while it ticks.
+    static func clockWidth(_ text: String) -> CGFloat {
+        let template = String(text.map { $0.isNumber ? "0" : $0 })
+        let base = NSFont.monospacedDigitSystemFont(ofSize: clockFontSize, weight: .semibold)
+        let font = base.fontDescriptor.withDesign(.rounded)
+            .flatMap { NSFont(descriptor: $0, size: clockFontSize) } ?? base
+        return ceil((template as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    static func width(clockText: String) -> CGFloat {
+        // Whole points: a fractional width puts the capsule's edge between pixels.
+        ceil(leadingInset + dotSlot + dotToClock + clockWidth(clockText)
+            + clockToControls + controlsWidth + trailingInset)
+    }
+}
+
+/// The recording bar — one fixed element, never grown by hover: a dot that breathes with the
+/// voice, the clock, and what a recording needs from here: pause/resume, stop, open, hide.
+struct IslandRecordingBar: View {
+    let clockText: String
+    let capture: IslandCaptureState
+    let isPaused: Bool
+    let isMuted: Bool
+    let level: Float
+    var isVertical = false
+    var onPauseResume: () -> Void = {}
+    var onStop: () -> Void = {}
+    var onOpen: () -> Void = {}
+    var onHide: () -> Void = {}
+
+    private var isLive: Bool { capture == .recording || capture == .paused }
+
+    var body: some View {
+        Group {
+            if isVertical {
+                VStack(spacing: 6) {
+                    LiveRecordingDot(level: level, capture: capture, isMuted: isMuted)
+                    Spacer(minLength: 0)
+                    VStack(spacing: 2) { controls }
+                }
+                .padding(.vertical, 7)
+            } else {
+                HStack(spacing: 0) {
+                    LiveRecordingDot(level: level, capture: capture, isMuted: isMuted)
+                        .padding(.trailing, IslandNubMetrics.dotToClock)
+                    clock
+                    Spacer(minLength: IslandNubMetrics.clockToControls)
+                    HStack(spacing: IslandNubMetrics.controlSpacing) { controls }
+                }
+                .padding(.leading, IslandNubMetrics.leadingInset)
+                .padding(.trailing, IslandNubMetrics.trailingInset)
+                .environment(\.layoutDirection, .leftToRight)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isPaused)
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: capture)
+    }
+
+    /// Digits swap in place. A content transition here re-blurs them every second.
+    private var clock: some View {
+        Group {
+            if capture == .finalizing {
+                Text("Saving\u{2026}")
+            } else {
+                Text(clockText)
+                    .frame(width: IslandNubMetrics.clockWidth(clockText), alignment: .leading)
+            }
+        }
+        .font(.system(size: IslandNubMetrics.clockFontSize, weight: .semibold, design: .rounded).monospacedDigit())
+        .foregroundColor(IC.primary.opacity(isPaused ? 0.5 : 0.85))
+        .lineLimit(1)
+        .fixedSize()
+        .contentTransition(.identity)
+        .transaction(value: clockText) { $0.animation = nil }
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        if isLive {
+            IslandHoverButton(icon: isPaused ? "play.fill" : "pause.fill",
+                              diameter: IslandNubMetrics.controlDiameter,
+                              iconColor: isPaused ? IC.attention : IC.primary.opacity(0.85),
+                              tinted: isPaused, action: onPauseResume)
+                .help(isPaused ? "Resume recording" : "Pause recording")
+                .accessibilityLabel(isPaused ? "Resume recording" : "Pause recording")
+
+            IslandHoverButton(icon: "stop.fill", diameter: IslandNubMetrics.controlDiameter,
+                              iconColor: Color(red: 1, green: 0.36, blue: 0.36), action: onStop)
+                .help("Stop and save the meeting")
+                .accessibilityLabel("Stop recording")
+        }
+
+        IslandHoverButton(icon: "arrow.up.forward.app", diameter: IslandNubMetrics.controlDiameter,
+                          iconColor: IC.primary.opacity(0.75), action: onOpen)
+            .help("Open the meeting")
+            .accessibilityLabel("Open the meeting")
+
+        // Only for a live recording: closing the bar must never hide a status the user still has to read.
+        if isLive {
+            IslandHoverButton(icon: "xmark", diameter: IslandNubMetrics.closeDiameter,
+                              iconColor: IC.primary.opacity(0.45), action: onHide)
+                .help("Hide this bar. Recording continues, and the menu bar icon shows it.")
+                .accessibilityLabel("Hide the recording bar")
         }
     }
 }

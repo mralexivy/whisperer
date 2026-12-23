@@ -38,8 +38,6 @@ struct MeetingNotificationCard: View {
                     Text(subline)
                         .font(.system(size: 11, weight: .medium).monospacedDigit())
                         .foregroundColor(.white.opacity(0.45))
-                        .contentTransition(.numericText(countsDown: true))
-                        .animation(.smooth(duration: 0.25), value: coordinator.countdownSecondsLeft)
                 }
             }
 
