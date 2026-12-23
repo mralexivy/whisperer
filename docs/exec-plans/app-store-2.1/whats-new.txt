@@ -6,4 +6,4 @@ Find anything you said, from anywhere.
 • Meetings (Pro): record quietly. The live window is optional, the bottom bar can be hidden, and the menu bar icon shows that you are recording.
 • MCP (Pro): AI apps can read a meeting's overview and transcript.
 • Workspace: collapse the sidebar to a slim rail, and line breaks now work in meeting notes.
-• Fixes: a steadier recording clock and tidier spacing in the menu.
+• Fixes: switching recordings while editing a title no longer renames the wrong one, a steadier recording clock and tidier spacing in the menu.

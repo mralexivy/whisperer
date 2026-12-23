@@ -32,14 +32,12 @@ struct RecordingDetailView: View {
     @ObservedObject private var retranscriber = RecordingRetranscriber.shared
     @ObservedObject private var meetings = MeetingManager.shared
     @ObservedObject private var polish = TranscriptPolishController.shared
-    @State private var titleDraft = ""
     @State private var searching = false
     @State private var copied = false
     @State private var confirmDelete = false
     @State private var hiddenSpeakers: Set<String> = []
     @State private var overviewReveal: OverviewSection?
     @State private var mergeUndo: (meetingID: UUID, labels: [UUID: SpeakerLabel])?
-    @FocusState private var titleFocused: Bool
     @FocusState private var searchFocused: Bool
     @AppStorage("timeFormat") private var timeFormat = "12h"
 
@@ -93,9 +91,8 @@ struct RecordingDetailView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .onAppear { titleDraft = document.title; search.setParagraphs(visibleParagraphs) }
-        .onChange(of: document.id) { _, _ in titleDraft = document.title; search.clear(); searching = false; hiddenSpeakers = []; overviewReveal = nil; mergeUndo = nil }
-        .onChange(of: document.title) { _, title in if !titleFocused { titleDraft = title } }
+        .onAppear { search.setParagraphs(visibleParagraphs) }
+        .onChange(of: document.id) { _, _ in search.clear(); searching = false; hiddenSpeakers = []; overviewReveal = nil; mergeUndo = nil }
         .onChange(of: visibleParagraphs) { _, paragraphs in search.setParagraphs(paragraphs) }
         .confirmationDialog("Delete this recording?", isPresented: $confirmDelete) {
             Button("Delete “\(document.title)”", role: .destructive) { Task { await workspace.delete(document.id) } }
@@ -176,21 +173,8 @@ struct RecordingDetailView: View {
     // MARK: Header
 
     private func titleField(_ document: TranscriptDocument) -> some View {
-        TextField("Title", text: $titleDraft, axis: .vertical)
-            .textFieldStyle(.plain)
-            .lineLimit(1...2)
-            .font(.system(size: 34, weight: .semibold)).foregroundColor(.white)
-            .focused($titleFocused)
-            .onSubmit { commitTitle(document) }
-            .onChange(of: titleFocused) { _, focused in if !focused { commitTitle(document) } }
-            .uiTestFrame("recordings.title")
-    }
-
-    private func commitTitle(_ document: TranscriptDocument) {
-        let trimmed = titleDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty { titleDraft = document.title; return }
-        guard trimmed != document.title else { return }
-        workspace.rename(document.id, to: trimmed)
+        RecordingTitleField(title: document.title) { workspace.rename(document.id, to: $0) }
+            .id(document.id.key)
     }
 
     private func metaRow(_ document: TranscriptDocument) -> some View {
@@ -597,9 +581,6 @@ struct RecordingDetailView: View {
                                         afterRename: { _, _ in }))
                 .id(document.id.key)
         }
-        .onAppear { titleDraft = document.title }
-        .onChange(of: document.id) { _, _ in titleDraft = document.title }
-        .onChange(of: document.title) { _, title in if !titleFocused { titleDraft = title } }
     }
 
     // MARK: Pieces
@@ -957,5 +938,44 @@ private struct SummaryShortcut: View {
         .animation(.easeOut(duration: 0.12), value: hovering)
         .help("Open the overview")
         .accessibilityLabel("\(text). Open the overview")
+    }
+}
+
+/// The title of one recording, with its own draft. The caller gives it the recording's identity, so what
+/// is typed can only ever be saved to the recording it was typed on.
+struct RecordingTitleField: View {
+    let title: String
+    let onRename: (String) -> Void
+    @State private var draft: String
+    /// The title the draft started from; an untouched draft never renames anything.
+    @State private var base: String
+    @FocusState private var focused: Bool
+
+    init(title: String, onRename: @escaping (String) -> Void) {
+        self.title = title
+        self.onRename = onRename
+        _draft = State(initialValue: title)
+        _base = State(initialValue: title)
+    }
+
+    var body: some View {
+        TextField("Title", text: $draft, axis: .vertical)
+            .textFieldStyle(.plain)
+            .lineLimit(1...2)
+            .font(.system(size: 34, weight: .semibold)).foregroundColor(.white)
+            .focused($focused)
+            .onSubmit { commit() }
+            .onChange(of: focused) { _, focused in if !focused { commit() } }
+            .onChange(of: title) { _, title in if !focused { draft = title; base = title } }
+            .onDisappear { commit() }
+            .uiTestFrame("recordings.title")
+    }
+
+    private func commit() {
+        let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { draft = base; return }
+        guard trimmed != base else { return }
+        base = trimmed
+        onRename(trimmed)
     }
 }

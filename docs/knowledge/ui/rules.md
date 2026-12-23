@@ -247,3 +247,10 @@ source says nothing about what is on screen. It happened in the recording bar an
 popover's recording strip (2026-12-23). For a row in a fixed-width surface, test two things:
 its ideal width fits, and the inset measured in rendered pixels is the intended one
 (`MeetingRecordingStripTests`, `IslandRecordingBarTests`).
+
+## An edit draft belongs to one record
+
+A `@State` draft shared by whatever record a view currently shows can be saved onto a different
+record when focus is lost late (meeting titles overwritten by the next meeting's, 2026-12-23).
+Put the field in its own view with its own draft, and give it the record's `.id`
+(`RecordingTitleField`).
