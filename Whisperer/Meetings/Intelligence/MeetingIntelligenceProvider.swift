@@ -123,7 +123,7 @@ nonisolated enum AIProviderID: String, CaseIterable, Codable, Sendable, Identifi
     }
 
     /// Adapters whose vendor flow is still in preview, shown with a badge.
-    var isPreview: Bool { self == .antigravity || self == .chatGPT }
+    var isPreview: Bool { self == .antigravity }
 }
 
 // MARK: - Readiness

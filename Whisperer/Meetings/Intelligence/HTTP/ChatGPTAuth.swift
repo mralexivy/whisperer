@@ -19,7 +19,7 @@
 //  - Sign-in can succeed without plan usage: the granted scopes are checked.
 //
 //  Commercial apps need OpenAI's approval to use plan usage; until then the provider is listed
-//  in every build with a "Preview" badge (`AIProviderID.isPreview`).
+//  in every build outside mainland China. OpenAI approval for a paid app was requested 2026-12-23.
 //
 
 import AppKit

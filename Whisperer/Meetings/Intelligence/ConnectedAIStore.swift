@@ -66,7 +66,7 @@ final class ConnectedAIStore: ObservableObject {
 
     /// Providers shown in this build, in display order.
     var availableProviders: [AIProviderID] {
-        // Preview providers (ChatGPT) are listed with a "Preview" badge, never hidden.
+        // Preview providers are listed with a "Preview" badge, never hidden.
         AIProviderID.allCases.filter(\.isAvailableInThisBuild)
     }
 
