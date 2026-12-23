@@ -22,7 +22,7 @@ final class RecordingSummaryChipClickTests: XCTestCase {
     override func setUp() async throws { scope = "chip-\(UUID().uuidString)" }
     override func tearDown() async throws { window?.orderOut(nil) }
 
-    private func fixture() -> RecordingsWorkspaceFixture {
+    private func fixture(overview: String = "We agreed the plan.") -> RecordingsWorkspaceFixture {
         var meeting = MeetingRecord(id: UUID(), title: "Weekly sync", language: "en", modelUsed: "m")
         meeting.isInProgress = false
         meeting.duration = 30
@@ -31,17 +31,17 @@ final class RecordingSummaryChipClickTests: XCTestCase {
                            speakerName: "Alex", speakerIndex: 0)
         }
         meeting.aiSummary = MeetingAISummary(
-            overview: "We agreed the plan.", keyTopics: [],
+            overview: overview, keyTopics: [],
             decisions: [DecisionItem(label: "Ship", text: "Ship in May")], openQuestions: [], nextMeeting: nil,
             actionItems: [MeetingActionItem(text: "Draft spec"), MeetingActionItem(text: "Book room")], generatedAt: nil)
         let document = TranscriptDocument(meeting: meeting)
         return RecordingsWorkspaceFixture(document: document, record: meeting)
     }
 
-    private func open() {
+    private func open(overview: String = "We agreed the plan.") {
         let playback = RecordingPlaybackController()
         let size = CGSize(width: 1320, height: 820)
-        let host = NSHostingView(rootView: RecordingsWorkspaceView(fixture: fixture(), playback: playback, testScope: scope)
+        let host = NSHostingView(rootView: RecordingsWorkspaceView(fixture: fixture(overview: overview), playback: playback, testScope: scope)
             .frame(width: size.width, height: size.height))
         host.frame = NSRect(origin: .zero, size: size)
         window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -71,6 +71,16 @@ final class RecordingSummaryChipClickTests: XCTestCase {
             pump(hold)
         }
         pump(0.4)
+    }
+
+    func testChipScrollsALongOverviewToTheDecisions() throws {
+        open(overview: String(repeating: "We talked about the plan at length and in detail. ", count: 200))
+        try click("recordings.summaryChip")
+        pump(1.0)
+
+        let decisions = try XCTUnwrap(frame("recordings.overview.decisions"))
+        XCTAssertLessThan(decisions.maxY, window.contentView?.bounds.height ?? 0, "the decisions are on screen")
+        XCTAssertGreaterThan(decisions.minY, 0)
     }
 
     func testChipOpensTheOverviewAndIsNotDrawnThere() throws {

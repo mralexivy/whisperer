@@ -7,8 +7,15 @@
 
 import SwiftUI
 
+/// A part of the overview a shortcut can open it at.
+enum OverviewSection: Hashable {
+    case decisions, actionItems
+}
+
 struct MeetingOverviewView: View {
     let meeting: MeetingRecord?
+    /// Set by whoever opened the overview for one section; cleared once it has been scrolled to.
+    var reveal: Binding<OverviewSection?> = .constant(nil)
     @State private var isGenerating = false
     @State private var generationFailed = false
     @State private var shimmerPhase = false
@@ -31,25 +38,16 @@ struct MeetingOverviewView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                if noLLMBanner {
-                    noLLMWarning
+        ScrollViewReader { proxy in
+            scrollContent
+                .task(id: reveal.wrappedValue) {
+                    guard let section = reveal.wrappedValue else { return }
+                    // The sections are measured a beat after the view appears.
+                    try? await Task.sleep(for: .milliseconds(120))
+                    guard !Task.isCancelled else { return }
+                    proxy.scrollTo(section, anchor: .top)
+                    reveal.wrappedValue = nil
                 }
-                if let fallbackNotice {
-                    fallbackBanner(fallbackNotice)
-                }
-                if isGenerating {
-                    generatingSkeleton
-                } else if generationFailed {
-                    failureState
-                } else if let s = summary {
-                    overviewContent(s)
-                } else {
-                    emptyState
-                }
-            }
-            .padding(20)
         }
         .onReceive(NotificationCenter.default.publisher(for: .meetingOverviewDidGenerate)) { note in
             guard let nid = note.object as? UUID, nid == meeting?.id else { return }
@@ -74,6 +72,29 @@ struct MeetingOverviewView: View {
     }
 
     // MARK: - Content
+
+    private var scrollContent: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                if noLLMBanner {
+                    noLLMWarning
+                }
+                if let fallbackNotice {
+                    fallbackBanner(fallbackNotice)
+                }
+                if isGenerating {
+                    generatingSkeleton
+                } else if generationFailed {
+                    failureState
+                } else if let s = summary {
+                    overviewContent(s)
+                } else {
+                    emptyState
+                }
+            }
+            .padding(20)
+        }
+    }
 
     private func overviewContent(_ s: MeetingAISummary) -> some View {
         let rtl = isRTL(s)
@@ -107,6 +128,8 @@ struct MeetingOverviewView: View {
                         decisionRow(decision, rtl: rtl)
                     }
                 }
+                .uiTestFrame("recordings.overview.decisions")
+                .id(OverviewSection.decisions)
             }
 
             // Open questions
@@ -126,6 +149,8 @@ struct MeetingOverviewView: View {
             // Action items
             if !s.actionItems.isEmpty {
                 actionItemsCard(s.actionItems, rtl: rtl)
+                    .uiTestFrame("recordings.overview.actionItems")
+                    .id(OverviewSection.actionItems)
             }
         }
     }

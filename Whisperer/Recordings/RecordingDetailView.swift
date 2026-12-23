@@ -37,6 +37,7 @@ struct RecordingDetailView: View {
     @State private var copied = false
     @State private var confirmDelete = false
     @State private var hiddenSpeakers: Set<String> = []
+    @State private var overviewReveal: OverviewSection?
     @FocusState private var titleFocused: Bool
     @FocusState private var searchFocused: Bool
     @AppStorage("timeFormat") private var timeFormat = "12h"
@@ -92,7 +93,7 @@ struct RecordingDetailView: View {
             }
         }
         .onAppear { titleDraft = document.title; search.setParagraphs(visibleParagraphs) }
-        .onChange(of: document.id) { _, _ in titleDraft = document.title; search.clear(); searching = false; hiddenSpeakers = [] }
+        .onChange(of: document.id) { _, _ in titleDraft = document.title; search.clear(); searching = false; hiddenSpeakers = []; overviewReveal = nil }
         .onChange(of: document.title) { _, title in if !titleFocused { titleDraft = title } }
         .onChange(of: visibleParagraphs) { _, paragraphs in search.setParagraphs(paragraphs) }
         .confirmationDialog("Delete this recording?", isPresented: $confirmDelete) {
@@ -276,6 +277,8 @@ struct RecordingDetailView: View {
             // A shortcut to the Overview tab. On the Overview itself it would do nothing, so it is
             // not drawn there: a control that looks clickable and isn't is worse than none.
             SummaryShortcut(text: summaryChip(summary, kind: document.kind)) {
+                overviewReveal = !summary.decisions.isEmpty ? .decisions
+                    : !summary.actionItems.isEmpty ? .actionItems : nil
                 withAnimation(.easeInOut(duration: 0.15)) { tab = .overview }
             }
             .uiTestFrame("recordings.summaryChip")
@@ -506,7 +509,7 @@ struct RecordingDetailView: View {
     // MARK: Overview
 
     private func overview(_ document: TranscriptDocument) -> some View {
-        MeetingOverviewView(meeting: detail.meetingRecord)
+        MeetingOverviewView(meeting: detail.meetingRecord, reveal: $overviewReveal)
             .id(document.id.key)
     }
 
