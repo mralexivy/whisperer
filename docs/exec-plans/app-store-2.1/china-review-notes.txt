@@ -1,0 +1,25 @@
+Whisperer China is the China-mainland edition of our macOS app "Whisperer - Voice to Text" (separate App Store record, bundle id com.ivy.whisperer.cn, China mainland only). It is an offline voice-to-text tool: speech is recognised on the Mac; nothing is sent to any server.
+
+NEW IN 2.1: Quick Search (Option+Command+K; searches the user's own recordings on the Mac, no AI), speaker talk time and merging, recording without the meeting window.
+
+CHINA COMPLIANCE FORMS (AI-Generated or Synthetic Content; Security Assessment): both answered No.
+This edition offers no AI chatbot, no image or video generation, no voice or face alteration and no end-to-end encrypted messaging. Those in our other edition are disabled here: the build is fixed to the China-mainland market, their UI entry points are removed and their services refuse to run. Disabled here: Ask AI chat over transcripts; the AI Modes page (free-form rewrite prompts); connected cloud AI providers and coding-tool providers (third-party AI services); voice reshaping (Privacy Shield); Command Mode; cloud sync; Google Calendar sign-in. No transcript or audio is ever sent to a third-party AI service from this edition.
+
+MODELS (complete list). The models we download are Alibaba's Qwen models:
+1. Qwen3-ASR-1.7B (8-bit MLX) for speech recognition (default engine).
+2. Qwen3.5-4B (4-bit MLX), used only by the Pro in-app purchase, on the Mac: a title and a short overview (decisions, action items) of a recorded meeting. No chat, prompt box, rewrite or text generation for the user.
+3. Apple's built-in on-device language model (Foundation Models), provided by macOS, not downloaded by us; macOS decides if and where it is available. It writes the same meeting title/overview: no chat, no prompt box, no rewrite. Nothing leaves the Mac.
+Models 1-2 are downloaded once, only after the user presses a Download button that shows the size, from ModelScope (modelscope.cn, mlx-community/Qwen3-ASR-1.7B-8bit and mlx-community/Qwen3.5-4B-MLX-4bit).
+Also used, neither generative: (a) Apple's built-in on-device speech recogniser, for the live preview while speaking; (b) Silero VAD (about 0.9 MB, MIT licence), a voice-activity detector downloaded from ModelScope (ggml-org/whisper-vad).
+
+HOW TO TEST
+Launch, accept the microphone permission (button reads "Continue"), press "Download" on the last onboarding page (size shown; nothing downloads before), then hold Fn, speak, release; the text is copied to the clipboard and can be pasted with Cmd+V. No Accessibility or Input Monitoring permission is requested. Drop an audio file on the Workspace to transcribe it.
+Pro (in-app purchase com.ivy.whisperer.propack, non-consumable, one time): meeting recording, meeting detection, Outlook/Microsoft 365 calendar sync, on-device meeting titles and summaries, and a local MCP server that stays on the Mac.
+
+NO SIGN-IN REQUIRED. No accounts, no analytics, no advertising.
+PRIVACY: all processing is on the device; the only network use is the user-started model downloads above and the App Store purchase. This build uses no camera.
+EXPORT: HTTPS only (exempt encryption).
+
+ENTITLEMENT com.apple.security.network.server: the app listens on the loopback interface (127.0.0.1) only for the optional local MCP server (Workspace > MCP). It is OFF by default, the user turns it on, it accepts connections from this Mac only and requires a bearer token, and it lets the user's own local AI apps read the user's own transcripts. It never opens a port to the network. network.client: model downloads from ModelScope.
+
+SYSTEM AUDIO (Pro, meetings only): when the user starts a meeting recording, Whisperer records the microphone and, by default, the audio the call app plays (Core Audio process tap, NSAudioCaptureUsageDescription). macOS shows its own "Screen & System Audio Recording" prompt the first time. The user can turn it off in Settings; without the permission only the microphone is recorded. Audio is never uploaded.

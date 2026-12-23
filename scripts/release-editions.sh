@@ -4,11 +4,16 @@
 set -u
 export APP_STORE_GUARD_OK=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 cd /Users/alexivy/ai/whisperer
+# Optional argument: "regular" or "china" to do one edition only.
+ONLY="${1:-}"
+case "$ONLY" in ""|regular|china) ;; *) echo "usage: $0 [regular|china]"; exit 2 ;; esac
 set -a; . ~/.appstoreconnect/env; set +a
-rm -rf build/whisperer.xcarchive build/whisperer-china.xcarchive build/export-regular build/export-china
+[ "$ONLY" = china ]   || rm -rf build/whisperer.xcarchive build/export-regular
+[ "$ONLY" = regular ] || rm -rf build/whisperer-china.xcarchive build/export-china
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 for E in "regular:AppStore:build/whisperer.xcarchive" "china:AppStoreChina:build/whisperer-china.xcarchive"; do
   IFS=: read -r n cfg arch <<< "$E"
+  [ -z "$ONLY" ] || [ "$ONLY" = "$n" ] || continue
   say "archive $n"
   xcodebuild archive -project Whisperer.xcodeproj -scheme whisperer -configuration "$cfg" -destination "generic/platform=macOS" -archivePath "$arch" ARCHS=arm64 -allowProvisioningUpdates 2>&1 | tee "build/archive-$n.log" | grep -E "ARCHIVE (SUCCEEDED|FAILED)|error:"
   [ -d "$arch" ] || { say "FAILED archive $n"; exit 1; }
@@ -16,6 +21,7 @@ done
 bad=0
 for E in "regular:build/whisperer.xcarchive:0:com.ivy.whisperer" "china:build/whisperer-china.xcarchive:1:com.ivy.whisperer.cn"; do
   IFS=: read -r n arch marker bid <<< "$E"
+  [ -z "$ONLY" ] || [ "$ONLY" = "$n" ] || continue
   A=$PWD/$arch/Products/Applications/whisperer.app; B=$A/Contents/MacOS/whisperer
   id=$(/usr/bin/defaults read $A/Contents/Info.plist CFBundleIdentifier); ver=$(/usr/bin/defaults read $A/Contents/Info.plist CFBundleShortVersionString); bld=$(/usr/bin/defaults read $A/Contents/Info.plist CFBundleVersion)
   say "$n: $id $ver ($bld)"
@@ -31,6 +37,7 @@ done
 say "verified"
 for E in "regular:build/whisperer.xcarchive" "china:build/whisperer-china.xcarchive"; do
   IFS=: read -r n arch <<< "$E"
+  [ -z "$ONLY" ] || [ "$ONLY" = "$n" ] || continue
   ok=0
   for i in 1 2 3 4 5 6; do
     out=$(xcodebuild -exportArchive -archivePath "$arch" -exportOptionsPlist build/ExportOptions.plist -exportPath build/export-$n -allowProvisioningUpdates -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | grep -E "Upload succeeded|EXPORT (SUCCEEDED|FAILED)|error:")
